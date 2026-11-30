@@ -1,0 +1,268 @@
+# Curated company job boards. Public APIs only; no login, no scraping.
+# Original 142 boards probed live 2026-10-26; the 100 boards below were probed
+# live 2026-11-30 (opt-in flagged as watchlist when Bengaluru is present but
+# there was no current technical title match in the probe snapshot).
+# Workday/Amazon/Netflix/TalentBrew endpoints were verified separately
+# (see docs/COMPANIES.md).
+#
+# Company-portal jobs are always external apply -> inbox. They are never
+# auto-applied. Salary is usually absent, so the pay bar stays a human call.
+
+companies:
+  # --- AI labs and ML platform companies -----------------------------------
+  - {company: Abnormal Security, provider: greenhouse, board: abnormalsecurity}
+  - {company: Abridge, provider: ashby, board: abridge}
+  - {company: Adyen, provider: greenhouse, board: adyen}
+  - {company: Affirm, provider: greenhouse, board: affirm}
+  - {company: Airbnb, provider: greenhouse, board: airbnb}
+  - {company: Airtable, provider: greenhouse, board: airtable}
+  - {company: Aleph Alpha, provider: ashby, board: alephalpha}
+  - {company: Anthropic, provider: greenhouse, board: anthropic}
+  - {company: Anyscale, provider: ashby, board: anyscale}
+  - {company: Asana, provider: greenhouse, board: asana}
+  - {company: AssemblyAI, provider: greenhouse, board: assemblyai}
+  - {company: Attio, provider: ashby, board: attio}
+  - {company: Baseten, provider: ashby, board: baseten}
+  - {company: BigID, provider: greenhouse, board: bigid}
+  - {company: Black Forest Labs, provider: ashby, board: black-forest-labs}
+  - {company: Brex, provider: greenhouse, board: brex}
+  - {company: CRED, provider: lever, board: cred}
+  - {company: Cerebras, provider: ashby, board: cerebras}
+  - {company: Character.AI, provider: ashby, board: character}
+  - {company: Chroma, provider: ashby, board: trychroma}
+  - {company: ClickHouse, provider: ashby, board: clickhouse}
+  - {company: Cloudflare, provider: greenhouse, board: cloudflare}
+  - {company: Cockroach Labs, provider: greenhouse, board: cockroachlabs}
+  - {company: Cognition, provider: ashby, board: cognition}
+  - {company: Cohere, provider: ashby, board: cohere}
+  - {company: Coinbase, provider: greenhouse, board: coinbase}
+  - {company: Collibra, provider: greenhouse, board: collibra}
+  - {company: CoreWeave, provider: greenhouse, board: coreweave}
+  - {company: Crusoe, provider: ashby, board: crusoe}
+  - {company: Cursor, provider: ashby, board: cursor}
+  - {company: Dailyhunt, provider: greenhouse, board: verse}
+  - {company: Databricks, provider: greenhouse, board: databricks}
+  - {company: Datadog, provider: greenhouse, board: datadog}
+  - {company: Dataiku, provider: greenhouse, board: dataiku}
+  - {company: Decagon, provider: ashby, board: decagon}
+  - {company: Deepgram, provider: ashby, board: deepgram}
+  - {company: Discord, provider: greenhouse, board: discord}
+  - {company: Druva, provider: greenhouse, board: druva}
+  - {company: Duolingo, provider: greenhouse, board: duolingo}
+  - {company: Dust, provider: ashby, board: dust}
+  - {company: Elastic, provider: greenhouse, board: elastic}
+  - {company: ElevenLabs, provider: ashby, board: elevenlabs}
+  - {company: Etched, provider: ashby, board: etched}
+  - {company: Eternal, provider: lever, board: eternal}
+  - {company: Fastly, provider: greenhouse, board: fastly}
+  - {company: Fi Money, provider: lever, board: fi}
+  - {company: Figma, provider: greenhouse, board: figma}
+  - {company: Fireblocks, provider: greenhouse, board: fireblocks}
+  - {company: Fireworks AI, provider: ashby, board: fireworks}
+  - {company: Fivetran, provider: greenhouse, board: fivetran}
+  - {company: Freshworks, provider: smartrecruiters, board: freshworks}
+  - {company: GitLab, provider: greenhouse, board: gitlab}
+  - {company: Glance, provider: greenhouse, board: glance}
+  - {company: Glean, provider: greenhouse, board: gleanwork}
+  - {company: Groww, provider: greenhouse, board: groww}
+  - {company: Harvey, provider: ashby, board: harvey}
+  - {company: Hebbia, provider: ashby, board: hebbia-ai}
+  - {company: Hugging Face, provider: workable, board: huggingface}
+  - {company: Ideogram, provider: ashby, board: ideogram}
+  - {company: InMobi, provider: greenhouse, board: inmobi}
+  - {company: Instacart, provider: greenhouse, board: instacart}
+  - {company: Intercom, provider: greenhouse, board: intercom}
+  - {company: JFrog, provider: greenhouse, board: jfrog}
+  - {company: Lambda, provider: ashby, board: lambda}
+  - {company: LangChain, provider: ashby, board: langchain}
+  - {company: Linear, provider: ashby, board: linear}
+  - {company: LlamaIndex, provider: ashby, board: llamaindex}
+  - {company: Maven, provider: ashby, board: maven}
+  - {company: Meesho, provider: lever, board: meesho}
+  - {company: Mindtickle, provider: lever, board: mindtickle}
+  - {company: Mistral AI, provider: ashby, board: mistral.ai}
+  - {company: Modal, provider: ashby, board: modal}
+  - {company: MongoDB, provider: greenhouse, board: mongodb}
+  - {company: Monzo, provider: greenhouse, board: monzo}
+  - {company: N26, provider: greenhouse, board: n26}
+  - {company: Nabla, provider: ashby, board: nabla}
+  - {company: Neo4j, provider: greenhouse, board: neo4j}
+  - {company: Neon, provider: lever, board: neon}
+  - {company: Netlify, provider: greenhouse, board: netlify}
+  - {company: Netradyne, provider: greenhouse, board: netradyne}
+  - {company: Notion, provider: ashby, board: notion}
+  - {company: Observe.AI, provider: greenhouse, board: observeai}
+  - {company: Okta, provider: greenhouse, board: okta}
+  - {company: OneTrust, provider: greenhouse, board: onetrust}
+  - {company: OpenAI, provider: ashby, board: openai}
+  - {company: Palantir, provider: lever, board: palantir}
+  - {company: Perplexity, provider: ashby, board: perplexity}
+  - {company: Physical Intelligence, provider: ashby, board: physicalintelligence}
+  - {company: Pika, provider: ashby, board: pika}
+  - {company: Pinecone, provider: ashby, board: pinecone}
+  - {company: Pinterest, provider: greenhouse, board: pinterest}
+  - {company: PlanetScale, provider: greenhouse, board: planetscale}
+  - {company: Poolside, provider: ashby, board: poolside}
+  - {company: Railway, provider: ashby, board: railway}
+  - {company: Ramp, provider: ashby, board: ramp}
+  - {company: Razorpay, provider: greenhouse, board: razorpaysoftwareprivatelimited}
+  - {company: Reddit, provider: greenhouse, board: reddit}
+  - {company: Reka, provider: ashby, board: reka}
+  - {company: Render, provider: ashby, board: render}
+  - {company: Robinhood, provider: greenhouse, board: robinhood}
+  - {company: Runway, provider: ashby, board: runway-ml}
+  - {company: SambaNova, provider: greenhouse, board: sambanovasystems}
+  - {company: Sarvam AI, provider: ashby, board: sarvam}
+  - {company: Scale AI, provider: greenhouse, board: scaleai}
+  - {company: Sierra, provider: ashby, board: sierra}
+  - {company: SingleStore, provider: greenhouse, board: singlestore}
+  - {company: Slice, provider: greenhouse, board: slice}
+  - {company: Snorkel AI, provider: greenhouse, board: snorkelai}
+  - {company: Snyk, provider: ashby, board: snyk}
+  - {company: Sonar, provider: lever, board: sonarsource}
+  - {company: Stability AI, provider: greenhouse, board: stabilityai}
+  - {company: Starburst, provider: greenhouse, board: starburst}
+  - {company: Stripe, provider: greenhouse, board: stripe}
+  - {company: Suno, provider: ashby, board: suno}
+  - {company: Supabase, provider: ashby, board: supabase}
+  - {company: Synthesia, provider: ashby, board: synthesia}
+  - {company: Tenstorrent, provider: greenhouse, board: tenstorrent}
+  - {company: Thinking Machines, provider: ashby, board: thinkingmachines}
+  - {company: Together AI, provider: greenhouse, board: togetherai}
+  - {company: Tripadvisor, provider: greenhouse, board: tripadvisor}
+  - {company: Twilio, provider: greenhouse, board: twilio}
+  - {company: Twitch, provider: greenhouse, board: twitch}
+  - {company: Unstructured, provider: ashby, board: unstructured}
+  - {company: Vercel, provider: greenhouse, board: vercel}
+  - {company: Weaviate, provider: ashby, board: weaviate}
+  - {company: Wise, provider: greenhouse, board: wise}
+  - {company: World Labs, provider: ashby, board: worldlabs}
+  - {company: Writer, provider: ashby, board: writer}
+  - {company: Zeta, provider: lever, board: zeta}
+  - {company: Zilliz, provider: lever, board: zilliz}
+  - {company: xAI, provider: greenhouse, board: xai}
+
+  # --- Large product companies on Workday --------------------------------
+  - {company: NVIDIA, provider: workday, host: nvidia.wd5.myworkdayjobs.com, tenant: nvidia, board: NVIDIAExternalCareerSite}
+  - {company: Salesforce, provider: workday, host: salesforce.wd12.myworkdayjobs.com, tenant: salesforce, board: External_Career_Site}
+  - {company: Adobe, provider: workday, host: adobe.wd5.myworkdayjobs.com, tenant: adobe, board: external_experienced}
+  - {company: Workday, provider: workday, host: workday.wd5.myworkdayjobs.com, tenant: workday, board: Workday}
+  - {company: CrowdStrike, provider: workday, host: crowdstrike.wd5.myworkdayjobs.com, tenant: crowdstrike, board: crowdstrikecareers}
+  - {company: Uniphore, provider: workday, host: uniphore.wd503.myworkdayjobs.com, tenant: uniphore, board: Uniphore}
+  - {company: Visa, provider: workday, host: visa.wd5.myworkdayjobs.com, tenant: visa, board: Visa}
+  - {company: Mastercard, provider: workday, host: mastercard.wd1.myworkdayjobs.com, tenant: mastercard, board: CorporateCareers}
+  - {company: Target, provider: workday, host: target.wd5.myworkdayjobs.com, tenant: target, board: targetcareers}
+
+  # --- Other large product companies --------------------------------------
+  - {company: Amazon, provider: amazon, board: amazon}
+  - {company: Netflix, provider: netflix, board: netflix}
+
+  # --- Added 2026-11-30: probe-verified Bengaluru boards ---
+
+  # Strong current Bengaluru Python/AI fit
+  - {company: 6sense, provider: greenhouse, board: 6sense}
+  - {company: Acceldata, provider: lever, board: acceldata}
+  - {company: AiPrise, provider: ashby, board: aiprise}
+  - {company: AlphaSense, provider: greenhouse, board: alphasenseindia}
+  - {company: Ambient.ai, provider: ashby, board: ambient.ai}
+  - {company: Apollo, provider: ashby, board: apollo}
+  - {company: Arcana Analytics, provider: greenhouse, board: arcanaanalytics}
+  - {company: Astrome Technologies, provider: workable, board: astrome-technologies}
+  - {company: Black Duck, provider: greenhouse, board: blackduck}
+  - {company: BlueOptima, provider: smartrecruiters, board: blueoptima}
+  - {company: Bosch Group, provider: smartrecruiters, board: BoschGroup}
+  - {company: bswift, provider: greenhouse, board: bswiftindia}
+  - {company: Celonis, provider: greenhouse, board: celonis}
+  - {company: CertifyOS, provider: ashby, board: certifyos}
+  - {company: Cognite, provider: greenhouse, board: cognite}
+  - {company: CommerceIQ, provider: greenhouse, board: commerceiq}
+  - {company: Commure, provider: ashby, board: Commure}
+  - {company: Commvault, provider: greenhouse, board: commvault}
+  - {company: Composio, provider: ashby, board: composio}
+  - {company: Conga, provider: greenhouse, board: conga}
+  - {company: Couchbase, provider: greenhouse, board: couchbaseinc}
+  - {company: DigitalOcean, provider: greenhouse, board: digitalocean98}
+  - {company: EarnIn, provider: greenhouse, board: earnin}
+  - {company: Ema, provider: ashby, board: ema}
+  - {company: Emergence AI, provider: greenhouse, board: emergenceai}
+  - {company: Emergent, provider: greenhouse, board: emergentlabsinc}
+  - {company: Endor Labs, provider: greenhouse, board: endorlabs}
+  - {company: Extreme Networks, provider: lever, board: extremenetworks}
+  - {company: Five9, provider: greenhouse, board: five9}
+  - {company: G2, provider: ashby, board: G2}
+  - {company: Granica, provider: ashby, board: granica}
+  - {company: HackerRank, provider: greenhouse, board: hackerrank}
+  - {company: Harness, provider: greenhouse, board: harnessinc}
+  - {company: Hevo Data, provider: lever, board: hevodata}
+  - {company: Hinge Health, provider: ashby, board: hinge-health}
+  - {company: Instead, provider: greenhouse, board: instead}
+  - {company: Interview Kickstart, provider: ashby, board: interview-kickstart}
+  - {company: JazzX AI, provider: greenhouse, board: jazzx-ai}
+  - {company: JumpCloud, provider: lever, board: jumpcloud}
+  - {company: Kobie, provider: lever, board: kobie}
+  - {company: Kong, provider: ashby, board: kong}
+  - {company: Konovo, provider: greenhouse, board: konovo}
+  - {company: Korza, provider: ashby, board: korza}
+  - {company: Level AI, provider: lever, board: levelai}
+  - {company: Machinify, provider: greenhouse, board: machinify-india}
+  - {company: MiQ, provider: greenhouse, board: miqdigital}
+  - {company: Motive, provider: greenhouse, board: gomotive}
+  - {company: Netskope, provider: greenhouse, board: netskope}
+  - {company: Neuron7, provider: lever, board: neuron7}
+  - {company: New Relic, provider: greenhouse, board: newrelic}
+  - {company: Nexthink, provider: smartrecruiters, board: Nexthink}
+  - {company: Origin, provider: workable, board: origin-10x}
+  - {company: OutcomesAI, provider: lever, board: outcomesai}
+  - {company: Parspec, provider: ashby, board: parspec}
+  - {company: Ping Identity, provider: greenhouse, board: pingidentity}
+  - {company: Prodigal, provider: greenhouse, board: prodigal}
+  - {company: project44, provider: greenhouse, board: project44}
+  - {company: Pure Storage, provider: greenhouse, board: purestorage}
+  - {company: RhythmX AI, provider: greenhouse, board: rhythmx-ai}
+  - {company: Roku, provider: greenhouse, board: roku}
+  - {company: Rox, provider: ashby, board: Rox-Data-Corp}
+  - {company: Rubrik, provider: greenhouse, board: rubrik}
+  - {company: Samsara, provider: greenhouse, board: samsara}
+  - {company: ServiceNow, provider: smartrecruiters, board: ServiceNow}
+  - {company: Smallest.ai, provider: ashby, board: smallest}
+  - {company: Smartsheet, provider: greenhouse, board: smartsheet}
+  - {company: Socure, provider: ashby, board: socure}
+  - {company: SolarWinds, provider: greenhouse, board: solarwinds}
+  - {company: Suki, provider: greenhouse, board: suki}
+  - {company: Superapp, provider: greenhouse, board: superapp}
+  - {company: Syndigo, provider: greenhouse, board: syndigo}
+  - {company: Tekion, provider: ashby, board: tekion}
+  - {company: Toast, provider: greenhouse, board: toast}
+  - {company: Trail, provider: ashby, board: trailhq}
+  - {company: TrueFoundry, provider: greenhouse, board: truefoundry}
+  - {company: UiPath, provider: ashby, board: uipath}
+  - {company: UptimeAI, provider: ashby, board: uptimeai}
+  - {company: Wabtec, provider: smartrecruiters, board: Wabtec}
+  - {company: Zimperium, provider: lever, board: zimperium}
+  - {company: Zinnov, provider: greenhouse, board: zinnov}
+  - {company: ZoomInfo, provider: greenhouse, board: zoominfo}
+  - {company: Zscaler, provider: greenhouse, board: zscaler}
+
+  # Bengaluru watchlist: live board, no current technical match
+  - {company: Airwallex, provider: ashby, board: airwallex, watchlist: true}
+  - {company: Applied Intuition, provider: ashby, board: applied, watchlist: true}
+  - {company: Dun & Bradstreet, provider: lever, board: dnb, watchlist: true}
+  - {company: FalconX, provider: greenhouse, board: falconx, watchlist: true}
+  - {company: Refold AI, provider: ashby, board: refoldai, watchlist: true}
+  - {company: Reltio, provider: greenhouse, board: reltio, watchlist: true}
+  - {company: Snowflake, provider: ashby, board: snowflake, watchlist: true}
+  - {company: Swiggy, provider: smartrecruiters, board: SWIGGY, watchlist: true}
+  - {company: Talkdesk, provider: greenhouse, board: talkdesk2, watchlist: true}
+
+  # Workday (Bengaluru facet verified live)
+  - {company: Postman, provider: workday, board: careers, host: postman.wd108.myworkdayjobs.com, tenant: postman}
+
+  # TalentBrew/Radancy (public RSS, external apply only)
+  - {company: Optum, provider: talentbrew, board: search-jobs, host: careers.unitedhealthgroup.com, company_filter: Optum}
+  - {company: AstraZeneca, provider: talentbrew, board: search-jobs, host: careers.astrazeneca.com}
+  - {company: Citi, provider: talentbrew, board: search-jobs, host: jobs.citi.com}
+  - {company: Boeing, provider: talentbrew, board: search-jobs, host: jobs.boeing.com}
+  - {company: Baxter, provider: talentbrew, board: search-jobs, host: jobs.baxter.com}
+  - {company: Cargill, provider: talentbrew, board: search-jobs, host: careers.cargill.com}
+  - {company: Radancy, provider: talentbrew, board: search-jobs, host: jobs.radancy.com}
+  - {company: BD, provider: talentbrew, board: search-jobs, host: jobs.bd.com}

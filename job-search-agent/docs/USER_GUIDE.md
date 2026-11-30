@@ -6,9 +6,10 @@ are accepting by running it.
 ## What it does every run
 
 1. Reads your resume and `candidate_facts.yaml`.
-2. Collects the newest relevant jobs from **LinkedIn** and **Naukri** in your own
-   logged-in browser. (Job-alert email intake exists but is off by default —
-   scoring runs on web-collected jobs only.)
+2. Reads public job APIs for **242 company career sites** (Greenhouse, Lever, Ashby,
+   Workday, SmartRecruiters, Workable, TalentBrew/Radancy, Amazon, Netflix) and collects
+   **Naukri** jobs in your own logged-in browser. (Naukri job-alert email intake exists but
+   is off by default — scoring runs on web-collected jobs only.)
 3. Scores each job 0–100 against your resume with evidence.
 4. Routes by **your exact rules**.
 5. Keeps a ledger so it never applies or emails twice.
@@ -19,9 +20,9 @@ are accepting by running it.
 | Match | What happens |
 |---|---|
 | **Below 70** | Discarded. No apply. No email. |
-| **Above 90** | Sent to your inbox **even if Easy Apply exists**, for a human look. |
-| **70 to 90** | **Auto-applied** when LinkedIn Easy Apply or Naukri in-platform Apply can submit and every required question has a stored answer. |
-| **70 to 90, external site** | Emailed to you. It does **not** puppet Greenhouse/Lever/Workday. |
+| **Above 90** | Sent to your inbox **even if Naukri in-platform Apply exists**, for a human look. |
+| **70 to 90** | **Auto-applied only on Naukri** when in-platform Apply can submit and every required question has a stored answer. |
+| **70 to 90, company portal** | Emailed to you with a direct link. It does **not** puppet Greenhouse/Lever/Ashby/Workday/SmartRecruiters/Workable/TalentBrew/Amazon/Netflix. |
 | **70 to 90, apply failed / captcha / missing fact** | Emailed to you, naming the missing field. Failed submits never vanish. |
 
 Recency orders the auto-apply queue (a 6-hour-old 78 beats a 5-day-old 88 inside the
@@ -34,9 +35,10 @@ silently dropped, and nothing is ever emailed twice.
 
 ## What gets auto-applied vs emailed
 
-- **Auto-applied:** in-platform applies scoring 70–90 with all form facts available.
-- **Emailed (inbox):** everything above 90; every external-ATS job at 70+; every failed
-  or incomplete apply.
+- **Auto-applied:** Naukri in-platform applies scoring 70–90 with all form facts
+  available.
+- **Emailed (inbox):** everything above 90; every company-portal job at 70+; every
+  failed or incomplete Naukri apply.
 
 ## It will never
 
@@ -49,26 +51,27 @@ silently dropped, and nothing is ever emailed twice.
 
 ## Account-restriction risk (read this)
 
-**This tool uses automation on LinkedIn and Naukri, and both prohibit that.**
+**This tool uses browser automation on Naukri, whose Terms prohibit that.** Company
+career sites are read-only HTTP collection; the tool never submits their forms.
 
-- LinkedIn's "Prohibited software and extensions" help page says it does not permit
-  third-party software, bots, plugins, or extensions that "scrape, modify the appearance
-  of, or **automate activity**" on LinkedIn, and that violators "risk having their
-  accounts restricted or shut down."
 - Naukri's Terms prohibit automated crawling/scraping, accessing the site "except through
   the interfaces expressly provided," and imposing an unreasonable load.
+- The company-portal adapters only read public job listings; they never log in, apply, or
+  bypass a wall.
 
-You are running this on **your own accounts, on your own machine**, and the design keeps
+You are running this on **your own account, on your own machine**, and the design keeps
 volume low and human-paced. But the risk is **not zero** and this tool is **not
-"undetectable" or "ToS-safe."** If either platform locks your account, **stop**. The next
-step is lower volume or the mailbox-alert fallback — never a stealth tool.
+"undetectable" or "ToS-safe."** If Naukri locks your account, **stop**. The next step is
+lower volume or the Naukri mailbox-alert fallback — never a stealth tool.
 
 ## How to raise caps safely
 
 Edit `config.yaml`:
 
-- `search.daily_collection_cap_per_platform` (default 200)
-- `apply.daily_auto_apply_cap_per_platform` (default 10)
+- `search.daily_collection_cap_per_platform` (default 200; Naukri only)
+- `platforms.ats.max_jobs_per_run` (default 300)
+- `platforms.ats.max_detail_jobs` (default 150)
+- `apply.daily_auto_apply_cap_per_platform` (default 10; Naukri only)
 - `apply.min_seconds_between_applies` (default 90)
 
 Raise one at a time, watch for checkpoints for a few days, then raise again. Never run
@@ -103,6 +106,6 @@ slowly.
 
 ## The three buckets, in one line each
 
-- **A — go:** in-platform, 70–90, facts complete → auto-apply.
-- **B — you:** above 90, or external, or incomplete/failed → email.
+- **A — go:** Naukri in-platform, 70–90, facts complete → auto-apply.
+- **B — you:** above 90, or company portal, or incomplete/failed → email.
 - **C — gone:** below 70 → ignored.

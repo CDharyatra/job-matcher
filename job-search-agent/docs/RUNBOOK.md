@@ -37,8 +37,9 @@ for `rerank jina/... score=...` lines in the next run's log.
 
 1. Google Account → Security → turn on **2-Step Verification**.
 2. Create an **App password** (16 chars). Put it in `.env` as `GMAIL_APP_PASSWORD`.
-3. In Gmail, create a label **JobAlerts** and a filter that routes LinkedIn/Naukri alert
-   mail there. The reader pulls only that folder.
+3. In Gmail, create a label **JobAlerts** and a filter that routes Naukri alert mail
+   there. The reader pulls only that folder. This fallback is optional; ATS collection
+   does not depend on Chrome or Gmail.
 4. If you hit "Too many login attempts", wait, then regenerate the app password.
 
 ## 3. Dedicated Chrome profile
@@ -52,9 +53,9 @@ is locked while Chrome runs. Do **not** point the tool at your normal profile.
   --user-data-dir="C:\easy tool\job-search-agent\.browser\profile"
 ```
 
-Log into LinkedIn and Naukri in that window, once. Leave it running. The tool attaches
-over CDP. If you close that Chrome, the next run relaunches it (same profile = still
-logged in).
+Log into Naukri in that window, once. Leave it running. The tool attaches over CDP.
+Company career sites are read-only and need no browser login. If you close that Chrome,
+the next run relaunches it (same profile = still logged in) for Naukri.
 
 ## 4. `429` from NVIDIA
 
@@ -80,10 +81,10 @@ Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" |
 then relaunch per §3 and re-run. Your normal Chrome is untouched by this
 (the filter matches only the debugging-port instance).
 
-Symptom B: `SessionDeadError: linkedin: not logged in`.
+Symptom B: `SessionDeadError: naukri: not logged in`.
 - First diagnose without scraping anything: `python -m jobagent.cli browser`.
   It attaches to the dedicated Chrome and prints `LOGGED IN` / `NOT LOGGED IN` /
-  `CHECKPOINT` per platform, with the actual page URL.
+  `CHECKPOINT` for Naukri, with the actual page URL.
 - If `NOT LOGGED IN`: reopen the dedicated Chrome profile window and log in again.
 - Re-run. If it recurs, the platform is asking for a checkpoint → see §6.
 
@@ -91,9 +92,10 @@ Symptom B: `SessionDeadError: linkedin: not logged in`.
 
 Symptom: `CheckpointError`, or a job returns `detail=checkpoint`.
 - The tool **does not** solve or bypass it. That job goes to the inbox.
-- If it repeats, the platform pauses for the day (by design). Lower
+- If it repeats, Naukri pauses for the day (by design). Lower
   `daily_*_cap_per_platform` and `daily_auto_apply_cap_per_platform`.
-- Fall back to alert-email intake: job collection still works with the browser off.
+- Fall back to Naukri alert-email intake: ATS collection still works with the browser
+  off.
 
 ## 7. Missing CTC or notice period
 
@@ -104,11 +106,20 @@ Symptom: a job returns `missing facts: compensation.notice_period_days` and is e
 
 ## 8. Empty search feed
 
-Symptom: `linkedin collected 0 jobs`.
-- LinkedIn is migrating its job search UI and filters change. Check
-  `jobagent/browser/selectors.py` against the live page and update the card selector.
+Symptom: `naukri collected 0 jobs`.
+- Naukri changes its search UI and filters. Check `jobagent/browser/selectors.py`
+  against the live page and update the card selector.
 - Widen `search.date_posted_ladder_hours` and `search.locations`.
 - Confirm the dedicated profile is actually logged in.
+
+Symptom: few or zero ATS jobs.
+- Look for `ats/provider/board -> ...` lines in the log. A single unreachable board is
+  skipped without failing the run.
+- The 7-day window plus Bengaluru/remote scope is intentionally strict; zero is a valid
+  result on a quiet day.
+- Check that `companies.yaml` exists, parses, and has `enabled: true` boards.
+- Known warning: `workday uniphore/Uniphore: no India facet; skipping` — that tenant
+  currently exposes no India facet, so it contributes nothing.
 
 ## 9. Free model disappeared
 

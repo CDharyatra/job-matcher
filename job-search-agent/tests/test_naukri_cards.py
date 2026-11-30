@@ -53,26 +53,3 @@ def test_live_card_fields():
     assert (job.experience_min, job.experience_max) == (8.0, 12.0)
     assert "Python" in job.requirements and "Machine Learning" in job.requirements
     assert job.description_text != ""  # card snippet captured
-
-
-def test_merge_detail_never_wipes_card_data():
-    from jobagent.browser.linkedin import merge_detail
-    from jobagent.models import Job
-    job = Job(source="naukri", title="X", company="Y",
-              description_text="card snippet here", salary_raw="10 LPA")
-    merge_detail(job, {"description_text": "", "salary_raw": "",
-                       "posted_raw": "", "applicants_raw": ""})
-    assert job.description_text == "card snippet here"
-    assert job.salary_raw == "10 LPA"
-
-
-def test_merge_detail_upgrades():
-    from jobagent.browser.linkedin import merge_detail
-    from jobagent.models import Job
-    job = Job(source="linkedin", title="X", description_text="short")
-    merge_detail(job, {"description_text": "full description. " * 20,
-                       "salary_raw": "30-40 LPA", "posted_raw": "",
-                       "applicants_raw": "51 applicants"})
-    assert job.description_text.startswith("full description")
-    assert job.salary_min == 3000000.0
-    assert job.applicant_count == 51

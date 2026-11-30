@@ -16,8 +16,8 @@ class FakeLLM:
 
 
 def good_job():
-    return Job(source="linkedin", title="Senior Backend Engineer", company="Good",
-               location="Bengaluru", apply_type="easy_apply",
+    return Job(source="naukri", title="Senior Backend Engineer", company="Good",
+               location="Bengaluru", apply_type="naukri_apply",
                description_text=("We need a Python backend engineer with PostgreSQL, AWS, Docker, "
                                  "Kubernetes and REST APIs. You will design microservices, own CI/CD, "
                                  "and mentor juniors. 4-8 years of backend experience required."),
@@ -73,8 +73,8 @@ def test_llm_invalid_evidence_rejected(cfg, facts):
 
 
 def test_hard_cap_beats_llm(cfg, facts):
-    job = Job(source="linkedin", title="Java Engineer", company="X", location="Bengaluru",
-              description_text="Java Spring only", apply_type="easy_apply",
+    job = Job(source="ats", title="Java Engineer", company="X", location="Bengaluru",
+              description_text="Java Spring only", apply_type="external_ats",
               posted_at="2026-09-28T08:00:00+00:00")
     llm = FakeLLM({
         "overall_match": 88, "must_have_hits": [], "must_have_misses": ["python"],
@@ -149,8 +149,8 @@ def test_rerank_below_band_discards_without_llm(cfg, facts):
 
 
 def test_hard_cap_skips_rerank(cfg, facts):
-    job = Job(source="linkedin", title="Java Engineer", company="X", location="Bengaluru",
-              description_text="Java Spring only", apply_type="easy_apply",
+    job = Job(source="ats", title="Java Engineer", company="X", location="Bengaluru",
+              description_text="Java Spring only", apply_type="external_ats",
               posted_at="2026-09-28T08:00:00+00:00")
     rr = FakeRerank(95.0)
     res = match_job(job, 1, facts, cfg, profile(), llm=None, use_llm=False, rerank=rr)

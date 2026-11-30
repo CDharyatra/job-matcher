@@ -88,11 +88,11 @@ def release_run_lock() -> None:
 def platform_order(cfg: Config, only: list[str] | None = None) -> list[str]:
     """Collection order from config (`platforms.order`), optionally restricted
     to one platform via --platform. Unknown names are ignored."""
-    order = list((cfg.platforms or {}).get("order") or ["linkedin", "naukri"])
+    order = list((cfg.platforms or {}).get("order") or ["ats", "naukri"])
     if only:
         keep = {p.lower() for p in only}
         order = [p for p in order if p in keep]
-    return [p for p in order if p in ("linkedin", "naukri")]
+    return [p for p in order if p in ("ats", "naukri")]
 
 
 class Pipeline:
@@ -121,21 +121,22 @@ class Pipeline:
             try:
                 from . import ats as ats_mod
                 ats_jobs = ats_mod.collect_ats(self.cfg, run_id)
-                ats_mod.enrich_ats(ats_jobs)
+                detail_limit = int((ats_cfg or {}).get("max_detail_jobs", 150))
+                ats_mod.enrich_ats(ats_jobs, limit=detail_limit)
                 jobs += ats_jobs
             except Exception as e:  # noqa: BLE001
                 log.error("ats collection failed: %s", e)
         browser_names = [p for p in platform_order(self.cfg, only) if p != "ats"]
         if not browser_names:
-            if self.cfg.email.alert_intake_enabled:
+            # Explicit --platform ats must not pull Naukri alert mail.
+            if self.cfg.email.alert_intake_enabled and not want:
                 jobs += self._collect_alerts()
             return jobs
         try:
             from .browser.session import attach_session
-            from .browser import linkedin as li
             from .browser import naukri as nk
             session = attach_session(self.cfg.browser)
-            collectors = {"linkedin": li.collect, "naukri": nk.collect}
+            collectors = {"naukri": nk.collect}
             try:
                 for name in browser_names:
                     if not platforms.get(name, {}).get("enabled", True):
@@ -192,7 +193,7 @@ class Pipeline:
                    platforms: list[str] | None, force: bool = False) -> dict:
         self.store.start_run(run_id, phase)
         log.info("run %s phase=%s dry_run=%s platforms=%s", run_id, phase, dry_run,
-                 platforms or "both")
+                 platforms or "configured")
 
         from .browser.pacing import in_quiet_hours
         if in_quiet_hours(self.cfg.apply) and not force:
@@ -226,8 +227,8 @@ class Pipeline:
         applied_items: list[tuple[Job, MatchResult]] = []
         failed_items: list[tuple[Job, MatchResult]] = []
         gap_pool: list[tuple[Job, float]] = []
-        # Cross-platform duplicates (same job on LinkedIn+Naukri) share a
-        # dedup_key: process the first occurrence only, so counters stay
+        # Cross-platform duplicates (same job on a company portal and Naukri)
+        # share a dedup_key: process the first occurrence only, so counters stay
         # truthful and no job is scored twice in one run.
         seen_keys: set[str] = set()
 
@@ -451,14 +452,11 @@ class Pipeline:
 
     def _apply(self, job: Job, res: MatchResult, run_id: str) -> tuple[bool, str]:
         from .browser.session import attach_session, CheckpointError
-        from .browser import linkedin as li
         from .browser import naukri as nk
         resume_path = _resume_paths(self.facts)[0] if _resume_paths(self.facts) else ""
         session = attach_session(self.cfg.browser)
         try:
-            if job.source == "linkedin" and job.apply_type == "easy_apply":
-                ok, detail = li.easy_apply(session, job, self.facts, self.cfg, resume_path, self.autofill)
-            elif job.source == "naukri" and job.apply_type == "naukri_apply":
+            if job.source == "naukri" and job.apply_type == "naukri_apply":
                 ok, detail = nk.in_platform_apply(session, job, self.facts, self.cfg, resume_path, self.autofill)
             else:
                 return False, f"not in-platform ({job.apply_type})"

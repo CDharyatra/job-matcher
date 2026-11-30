@@ -12,7 +12,7 @@ Three layers, all local, all $0.00.
          +--------------------------+---------------------------+
          |                          |                           |
    [ Layer 1 Intelligence ]   [ Layer 2 Action ]          [ Layer 3 Memory ]
-   resume.py                  browser/linkedin.py         database.py (SQLite)
+   resume.py                  ats.py (company APIs)       database.py (SQLite)
    facts.py                   browser/naukri.py           ledger + scores
    intent.py                  mail/alerts.py (fallback)    runs + llm_usage
    scoring.py                 autofill.py                 digest.py -> email
@@ -27,12 +27,14 @@ Three layers, all local, all $0.00.
    fields; resume wins for matching.
 2. **Intent** — `intent.build_queries()` expands target titles into synonyms, adds
    skills/locations, and appends a remote query.
-3. **Collect** — `browser.session.BrowserSession` attaches to the user's dedicated,
-   manually-logged-in Chrome over CDP. `linkedin.collect()` and `naukri.collect()` walk
-   filtered search pages with the recency ladder (24h → 48h → 7d), low page caps, and
-   human pacing. If the browser is challenged/unavailable, `mail.reader` +
-   `mail.alerts` parse job-alert emails as the fallback intake. **Collection never
-   throws away a run.**
+3. **Collect** — `ats.collect_ats()` reads public job APIs for the 242 boards in
+   `companies.yaml` and keeps postings from the last **7 days**; no browser or login.
+   `browser.session.BrowserSession` then attaches to the user's dedicated,
+   manually-logged-in Chrome over CDP and `naukri.collect()` walks filtered search pages
+   with the recency ladder (24h → 48h → 7d), low page caps, and human pacing. If the
+   Naukri browser is challenged/unavailable, `mail.reader` + `mail.alerts` can parse
+   Naukri alert emails; ATS collection still works. **Collection never throws away a
+   run.**
 4. **Clean** — `models.Job.compute_dedup_key()` dedups by company + normalized title +
    city across platforms. `clean.is_blocklisted()` and `is_obvious_spam()` drop noise.
 5. **Score** — `scoring.score_deterministic()` always runs (title synonyms, must-have
@@ -43,12 +45,13 @@ Three layers, all local, all $0.00.
    over-optimism in both directions.
 6. **Route** — `clean.route()` applies the exact 70/90 rules:
    - `< 70` → discard (no apply, no email).
-   - `> 90` → inbox even if Easy Apply exists.
-   - `70..90` **and** in-platform apply → auto-apply bucket.
-   - `70..90` external / missing fact / checkpoint / error → inbox.
-7. **Act** — `pipeline._apply()` opens the official modal and `autofill` fills only
-   stored facts. A blank critical fact fails that job and names the field. Checkpoints
-   stop that job (and pause if repeated) — never bypassed.
+   - `> 90` → inbox even if Naukri in-platform apply exists.
+   - `70..90` **and** Naukri in-platform apply → auto-apply bucket.
+   - `70..90` company portal / missing fact / checkpoint / error → inbox.
+7. **Act** — `pipeline._apply()` opens the official Naukri modal and `autofill` fills
+   only stored facts. A blank critical fact fails that job and names the field.
+   Checkpoints stop that job (and pause if repeated) — never bypassed. Company-portal
+   jobs are never submitted.
 8. **Email** — `digest.build_digest()` renders above-90 packets, 70+ external packets,
    and failed-apply packets; `mail.sender.Mailer` sends via Gmail app password.
 9. **Remember** — every job, score, application, and event is written to SQLite. The
@@ -73,6 +76,7 @@ Three layers, all local, all $0.00.
 | File | Responsibility |
 |---|---|
 | `jobagent/config.py` | Typed config from `config.yaml` + `.env` |
+| `jobagent/ats.py` | company registry, 9 provider adapters, 7-day filter, detail enrichment |
 | `jobagent/models.py` | `Job` domain model + dedup key |
 | `jobagent/textutil.py` | salary/date/years parsing, skill aliases, title expansion |
 | `jobagent/facts.py` | facts tree, critical-field checks, question→fact mapping |
@@ -83,7 +87,7 @@ Three layers, all local, all $0.00.
 | `jobagent/clean.py` | blocklist, spam, dedup context, 70/90 routing |
 | `jobagent/autofill.py` | screening question → fact → form fill |
 | `jobagent/llm/*` | $0 policy, redaction, prompts, OpenAI adapter, cache/budget |
-| `jobagent/browser/*` | CDP session, pacing, selectors, LinkedIn, Naukri |
+| `jobagent/browser/*` | CDP session, pacing, selectors, Naukri |
 | `jobagent/mail/*` | IMAP reader, alert parser, SMTP sender |
 | `jobagent/pipeline.py` | orchestration |
 | `jobagent/database.py` | SQLite store + ledger |

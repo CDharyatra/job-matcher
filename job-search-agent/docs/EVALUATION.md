@@ -41,8 +41,9 @@ precision = correct_auto_applies / predicted_auto_applies
 |---|---|
 | Salary parsing (LPA, USD, not disclosed) | `test_textutil.py` |
 | Relative dates, years bands, skill aliases/boundaries | `test_textutil.py` |
+| ATS registry/providers, 7-day filter, detail parsing | `test_ats.py` |
 | Routing exact 70/90 rules incl. boundaries | `test_routing.py` |
-| Dedup across LinkedIn vs Naukri | `test_dedup.py` |
+| Dedup across company portals vs Naukri | `test_dedup.py` |
 | Facts → screening question mapping; missing-fact behavior | `test_facts_autofill.py` |
 | Deterministic scorer + hard caps | `test_scoring.py` |
 | Matcher fusion, invalid-evidence rejection, over-optimism tempering | `test_matcher.py` |
@@ -58,7 +59,9 @@ Run: `python -m pytest -q`.
 ## 5. Failure-mode tests (manual, against the real system)
 
 - **Session dead:** run with the dedicated Chrome logged out → expect `SessionDeadError`
-  and no crash.
+  for Naukri, while the ATS collection still completes.
+- **ATS provider failure:** block one board host → expect that board skipped, the other
+  241 attempted, and the run still completes.
 - **429 storm:** temporarily set a tiny `daily_call_budget_per_model`, run → expect a
   failover then deterministic-only, and the run still completes.
 - **Empty feed:** point at a location with no jobs → expect zero collected and a summary

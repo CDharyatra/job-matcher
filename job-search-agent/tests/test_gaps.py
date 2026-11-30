@@ -10,7 +10,7 @@ def profile():
 
 def scored_jobs():
     mk = lambda title, desc, score: (Job(
-        source="linkedin", title=title, company="C", canonical_url=f"https://x/{title}",
+        source="ats", title=title, company="C", canonical_url=f"https://x/{title}",
         description_text=desc), score)
     return [
         mk("ML Engineer", "Python RAG LangChain Kubernetes role. " * 10, 85.0),
@@ -46,13 +46,3 @@ def test_gaps_html_renders_and_empty():
     html = gaps_html(gaps)
     assert "kubernetes" in html and "12" in html and "upskill" in html
     assert gaps_html([]) == ""
-
-
-def test_search_passes_default_both(cfg):
-    from jobagent.browser.linkedin import search_passes
-    cfg.platforms = {"linkedin": {"easy_apply_pass": True, "all_jobs_pass": True}}
-    assert search_passes(cfg) == [True, False]
-    cfg.platforms = {"linkedin": {"easy_apply_pass": True, "all_jobs_pass": False}}
-    assert search_passes(cfg) == [True]
-    cfg.platforms = {}
-    assert search_passes(cfg) == [True, False]

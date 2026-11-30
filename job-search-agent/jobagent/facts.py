@@ -90,7 +90,7 @@ class Facts:
         an LLM may be asked only when this returns None (see matcher/autofill).
         """
         q = question.lower()
-        # Name splits: LinkedIn often asks first/last separately while facts
+        # Name splits: some forms ask first/last separately while facts
         # store a single full_name. Split deterministically, never guess.
         if "first name" in q or "given name" in q:
             full = self.get("identity.full_name")

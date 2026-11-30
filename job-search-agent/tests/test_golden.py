@@ -4,9 +4,9 @@ from jobagent.models import Job
 
 def seed(store, n=10):
     for i in range(n):
-        job = Job(source="linkedin", title=f"Job {i}", company="C",
+        job = Job(source="ats", title=f"Job {i}", company="C",
                   location="Bengaluru", canonical_url=f"https://x/{i}",
-                  description_text="Python stuff. " * 20, apply_type="easy_apply")
+                  description_text="Python stuff. " * 20, apply_type="external_ats")
         jid = store.upsert_job(job.to_db(), "r1")
         store.upsert_score(jid, "r1", {"overall_match": float(95 - i * 5),
                                        "deterministic_score": 80.0, "llm_score": None,

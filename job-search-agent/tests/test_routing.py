@@ -2,8 +2,8 @@ from jobagent.clean import BUCKET_APPLY, BUCKET_DISCARD, BUCKET_INBOX, route
 from jobagent.models import Job
 
 
-def make_job(apply_type="easy_apply"):
-    return Job(source="linkedin", title="Backend Engineer", company="X",
+def make_job(apply_type="naukri_apply"):
+    return Job(source="naukri", title="Backend Engineer", company="X",
                location="Bengaluru", apply_type=apply_type)
 
 
@@ -12,13 +12,13 @@ def test_65_discard(cfg, facts):
     assert d.bucket == BUCKET_DISCARD
 
 
-def test_92_inbox_even_easy_apply(cfg, facts):
-    d = route(make_job("easy_apply"), 92, facts, cfg)
+def test_92_inbox_even_in_platform(cfg, facts):
+    d = route(make_job("naukri_apply"), 92, facts, cfg)
     assert d.bucket == BUCKET_INBOX
 
 
-def test_81_easy_apply_is_apply(cfg, facts):
-    d = route(make_job("easy_apply"), 81, facts, cfg)
+def test_81_naukri_apply_is_apply(cfg, facts):
+    d = route(make_job("naukri_apply"), 81, facts, cfg)
     assert d.bucket == BUCKET_APPLY
 
 
@@ -28,29 +28,29 @@ def test_81_external_is_inbox(cfg, facts):
 
 
 def test_70_and_90_boundaries_inclusive(cfg, facts):
-    assert route(make_job("easy_apply"), 70, facts, cfg).bucket == BUCKET_APPLY
-    assert route(make_job("easy_apply"), 90, facts, cfg).bucket == BUCKET_APPLY
-    assert route(make_job("easy_apply"), 90.1, facts, cfg).bucket == BUCKET_INBOX
-    assert route(make_job("easy_apply"), 69.9, facts, cfg).bucket == BUCKET_DISCARD
+    assert route(make_job("naukri_apply"), 70, facts, cfg).bucket == BUCKET_APPLY
+    assert route(make_job("naukri_apply"), 90, facts, cfg).bucket == BUCKET_APPLY
+    assert route(make_job("naukri_apply"), 90.1, facts, cfg).bucket == BUCKET_INBOX
+    assert route(make_job("naukri_apply"), 69.9, facts, cfg).bucket == BUCKET_DISCARD
 
 
-def test_naukri_apply_is_apply(cfg, facts):
-    assert route(make_job("naukri_apply"), 80, facts, cfg).bucket == BUCKET_APPLY
+def test_company_portal_is_always_external(cfg, facts):
+    assert route(make_job("external_ats"), 80, facts, cfg).bucket == BUCKET_INBOX
 
 
-def _loc_job(location, apply_type="easy_apply"):
-    return Job(source="linkedin", title="Backend Engineer", company="X",
+def _loc_job(location, apply_type="naukri_apply"):
+    return Job(source="naukri", title="Backend Engineer", company="X",
                location=location, apply_type=apply_type)
 
 
 def test_outside_bangalore_discards(cfg, facts):
-    d = route(_loc_job("Hyderabad"), 85, facts, cfg)
+    d = route(_loc_job("Pune"), 85, facts, cfg)
     assert d.bucket == BUCKET_DISCARD
     assert "Bangalore" in d.reason
 
 
 def test_outside_bangalore_discards_even_high_score(cfg, facts):
-    assert route(_loc_job("Hyderabad"), 95, facts, cfg).bucket == BUCKET_DISCARD
+    assert route(_loc_job("Pune"), 95, facts, cfg).bucket == BUCKET_DISCARD
 
 
 def test_remote_stays_in_scope(cfg, facts):

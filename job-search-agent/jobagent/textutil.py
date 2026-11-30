@@ -190,7 +190,7 @@ def parse_salary(raw: str) -> tuple[float | None, float | None, str]:
 
 
 def parse_relative_date(raw: str, now: datetime | None = None) -> str | None:
-    """Parse LinkedIn/Naukri relative dates and absolute dates to ISO UTC."""
+    """Parse portal relative/absolute dates (Workday, Amazon, etc.) to ISO UTC."""
     if not raw:
         return None
     now = now or datetime.now(timezone.utc)
@@ -198,7 +198,7 @@ def parse_relative_date(raw: str, now: datetime | None = None) -> str | None:
     text = re.sub(r"^(reposted|posted|published)\s*", "", text)
     text = re.sub(r"\b(on|at)\b.*$", "", text).strip()
 
-    m = re.search(r"(\d+)\s*(minute|min|hour|hr|day|week|month|year)", text)
+    m = re.search(r"(\d+)\s*\+?\s*(minute|min|hour|hr|day|week|month|year)", text)
     if m:
         n = int(m.group(1))
         unit = m.group(2)
@@ -214,7 +214,8 @@ def parse_relative_date(raw: str, now: datetime | None = None) -> str | None:
     if "yesterday" in text:
         return (now - timedelta(days=1)).isoformat(timespec="seconds")
 
-    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d %b %Y", "%d %B %Y", "%b %d, %Y", "%Y/%m/%d"):
+    for fmt in ("%Y-%m-%d", "%d-%m-%Y", "%d %b %Y", "%d %B %Y",
+                "%b %d, %Y", "%B %d, %Y", "%Y/%m/%d"):
         try:
             dt = datetime.strptime(text.strip(), fmt).replace(tzinfo=timezone.utc)
             return dt.isoformat(timespec="seconds")

@@ -120,7 +120,7 @@ def test_build_pair_and_reference(cfg, facts):
     from jobagent.models import Job
     from jobagent.resume import ResumeProfile
     profile = ResumeProfile(skills=["python", "aws"], titles=["ML Engineer"])
-    job = Job(source="linkedin", title="ML Engineer", company="Acme",
+    job = Job(source="ats", title="ML Engineer", company="Acme",
               description_text="Python and AWS. " * 30)
     q, p = build_rerank_pair(profile, facts, cfg, job)
     assert "python" in q and "ML Engineer" in q

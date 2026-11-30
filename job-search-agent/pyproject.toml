@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "jobagent"
 version = "0.1.0"
-description = "Local-only, $0.00 personal job-search operating system for LinkedIn + Naukri"
+description = "Local-only, $0.00 job-search operating system for company portals + Naukri"
 requires-python = ">=3.11"
 dependencies = [
   "PyYAML>=6.0",

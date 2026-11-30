@@ -181,6 +181,11 @@ def cmd_apply(args) -> int:
     if p.store.has_event(row["id"], "applied"):
         print(f"job {args.job} already has a recorded application; refusing.")
         return 2
+    obj = job_from_row(row)
+    if obj.source != "naukri":
+        print(f"{obj.source or 'unknown'} job: external application only. "
+              f"Open manually: {obj.canonical_url}")
+        return 2
     if args.live:
         if not p.cfg.apply.live_submit_enabled:
             print("refused: apply.live_submit_enabled is false in config.yaml")
@@ -201,18 +206,9 @@ def cmd_apply(args) -> int:
         print(f"browser unavailable: {e}")
         return 2
     try:
-        from .browser import linkedin as li
         from .browser import naukri as nk
-        obj = job_from_row(row)
         try:
-            if obj.source == "linkedin":
-                li.enrich_from_detail(session, obj, p.cfg)
-            elif obj.source == "naukri":
-                nk.enrich_from_detail(session, obj, p.cfg)
-            else:
-                print(f"unsupported source: {obj.source}")
-                p.store.finish_run(run_id, {"single": args.job})
-                return 2
+            nk.enrich_from_detail(session, obj, p.cfg)
         except CheckpointError:
             print("checkpoint hit during enrich; not attempting. Try again later.")
             p.store.finish_run(run_id, {"single": args.job})
@@ -279,15 +275,16 @@ def cmd_golden(args) -> int:
 
 
 def cmd_browser(args) -> int:
-    """Attach to the dedicated Chrome and report session health. No scraping.
+    """Attach to the dedicated Chrome and report Naukri session health.
 
-    With --dump, also saves each homepage's HTML to data/debug/ and prints the
-    page's button labels, so a human can share ground-truth DOM for selector
-    repair. Nothing leaves the machine.
+    With --dump, also saves the search HTML to data/debug/ and prints card
+    counts, so ground-truth DOM can be used for selector repair. Read-only.
     """
+    from .browser import naukri as nk
     from .browser import selectors as S
-    from .browser.session import (BrowserSession, CheckpointError, SessionDeadError,
-                                  detect_checkpoint)
+    from .browser.session import (BrowserSession, SessionDeadError,
+                                  detect_checkpoint, looks_logged_out,
+                                  wait_for_any_selector)
     cfg = load_config()
     dump = bool(getattr(args, "dump", False))
     print("attaching to dedicated chrome...")
@@ -299,163 +296,92 @@ def cmd_browser(args) -> int:
         return 2
     try:
         print(f"attached: contexts={len(session._browser.contexts)}")
-        from .browser import linkedin as _li
-        from .browser import naukri as _nk
         from .facts import load_facts as _load_facts
         from .intent import build_queries as _build_queries
         from .resume import load_or_build as _load_or_build
-        _facts = _load_facts()
-        _files = [f.get("path", "") for f in (_facts.application.get("resume_files") or [])
-                  if isinstance(f, dict)]
-        _queries = _build_queries(cfg, _load_or_build(_files))
-        _q0 = _queries[0] if _queries else None
-        _pages = [
-            ("linkedin", "https://www.linkedin.com/feed/", S.LINKEDIN["logged_in"],
-             S.LINKEDIN.get("logged_in_fallbacks"),
-             _li.build_url(_q0.keywords, _q0.location, 24,
-                           easy_apply=True, remote=_q0.remote) if _q0 else None,
-             S.LINKEDIN["job_card"]),
-            ("naukri", None, S.NAUKRI["job_card"], None,
-             _nk.build_urls(_q0.keywords, _q0.location, 1)[0] if _q0 else None,
-             S.NAUKRI["job_card"]),
-        ]
-        from . import paths as _paths
-        from .browser.session import (looks_logged_out as _looks_logged_out,
-                                      require_logged_in as _require_logged_in,
-                                      wait_for_any_selector as _wait_any)
-        dbg = _paths.DATA_DIR / "debug"
-        if dump:
-            dbg.mkdir(parents=True, exist_ok=True)
-        for name, url, selector, fallbacks, search_url, card_selector in _pages:
-            for label, target in (("home", url), ("search", search_url)):
-                if not target:
-                    continue
-                page = session.new_page()
-                try:
-                    page.goto(target, wait_until="domcontentloaded")
-                    print(f"[{name}/{label}] url={page.url}")
-                    print(f"[{name}/{label}] title={page.title()[:100]!r}")
-                    if not dump and label == "home":
-                        # LinkedIn verdict (Naukri verifies on its search page:
-                        # mnjuser/homepage renders a Next.js error shell).
-                        try:
-                            _require_logged_in(page, selector, name, fallbacks=fallbacks)
-                            print(f"{name}: LOGGED IN (url={page.url})")
-                        except CheckpointError as e:
-                            print(f"{name}: CHECKPOINT ({e})")
-                        except SessionDeadError as e:
-                            print(f"{name}: NOT LOGGED IN ({e})")
-                        continue
-                    if not dump and label == "search" and name == "naukri":
-                        # Naukri verdict on the search page itself.
-                        if detect_checkpoint(page):
-                            print(f"{name}: CHECKPOINT (url={page.url})")
-                        elif _wait_any(page, [card_selector], timeout_ms=20000) is not None:
-                            print(f"{name}: SESSION OK, cards loading (url={page.url})")
-                        elif _looks_logged_out(page):
-                            print(f"{name}: NOT LOGGED IN (url={page.url})")
-                        else:
-                            print(f"{name}: UNCLEAR - no cards, no login form "
-                                  f"(url={page.url})")
-                        continue
-                    # Dump mode: save HTML + card count (ground truth for repair).
-                    # Search pages hydrate client-side; wait for content first.
-                    if label == "search":
-                        markers = (S.LINKEDIN["hydration_markers"] if name == "linkedin"
-                                   else [S.NAUKRI["job_card"]])
-                        _wait_any(page, markers, timeout_ms=25000)
-                    out = dbg / f"{name}-{label}.html"
-                    out.write_text(page.content(), encoding="utf-8")
-                    print(f"[{name}/{label}] html saved to {out} ({out.stat().st_size} bytes)")
-                    if label == "search":
-                        _dump_detail(session, dbg, name, page)
-                    if label == "home":
-                        try:
-                            labels = page.eval_on_selector_all(
-                                "button, nav a, header a",
-                                "els => els.slice(0, 60).map(e => (e.getAttribute('aria-label') || e.innerText || e.getAttribute('href') || '').trim().slice(0, 80))",
-                            )
-                            print(f"[{name}] nav labels:")
-                            for lab in dict.fromkeys(l for l in labels if l):
-                                print(f"    - {lab}")
-                        except Exception as e:  # noqa: BLE001
-                            print(f"[{name}] label dump failed: {e}")
-                    else:
-                        try:
-                            from .browser.pacing import human_scroll as _scroll
-                            _scroll(page, steps=2)
-                            cards = page.query_selector_all(card_selector)
-                            print(f"[{name}/{label}] cards with current selectors: {len(cards)}")
-                        except Exception as e:  # noqa: BLE001
-                            print(f"[{name}/{label}] card count failed: {e}")
-                finally:
-                    page.close()
+        facts = _load_facts()
+        files = [f.get("path", "") for f in (facts.application.get("resume_files") or [])
+                 if isinstance(f, dict)]
+        queries = _build_queries(cfg, _load_or_build(files))
+        q0 = queries[0] if queries else None
+        search_url = nk.build_url(q0.keywords, q0.location, 1) if q0 else None
+        if not search_url:
+            print("no search query available")
+            return 2
+        page = session.new_page()
+        try:
+            page.goto(search_url, wait_until="domcontentloaded")
+            print(f"[naukri/search] url={page.url}")
+            print(f"[naukri/search] title={page.title()[:100]!r}")
+            if detect_checkpoint(page):
+                print(f"naukri: CHECKPOINT (url={page.url})")
+            elif wait_for_any_selector(page, [S.NAUKRI["job_card"]], timeout_ms=20000):
+                print(f"naukri: SESSION OK, cards loading (url={page.url})")
+            elif looks_logged_out(page):
+                print(f"naukri: NOT LOGGED IN (url={page.url})")
+            else:
+                print(f"naukri: UNCLEAR - no cards, no login form (url={page.url})")
+            if dump:
+                dbg = paths.DATA_DIR / "debug"
+                dbg.mkdir(parents=True, exist_ok=True)
+                wait_for_any_selector(page, [S.NAUKRI["job_card"]], timeout_ms=25000)
+                out = dbg / "naukri-search.html"
+                out.write_text(page.content(), encoding="utf-8")
+                print(f"[naukri/search] html saved to {out} ({out.stat().st_size} bytes)")
+                from .browser.pacing import human_scroll as _scroll
+                _scroll(page, steps=2)
+                cards = page.query_selector_all(S.NAUKRI["job_card"])
+                print(f"[naukri/search] cards with current selectors: {len(cards)}")
+                _dump_detail(session, dbg, page)
+        finally:
+            page.close()
     finally:
         session.stop()
     return 0
 
 
-def _dump_detail(session, dbg, name: str, search_page) -> None:
-    """Open the first result's detail page and dump it (read-only navigation)."""
+def _dump_detail(session, dbg, search_page) -> None:
+    """Open the first Naukri result and dump it (read-only navigation)."""
     from .browser import selectors as S
-    detail_url = ""
     try:
-        if name == "linkedin":
-            from .browser.linkedin import _harvest_ids
-            ids = _harvest_ids(search_page)
-            print(f"[linkedin/search] harvested ids: {len(ids)}")
-            if ids:
-                detail_url = f"https://www.linkedin.com/jobs/view/{ids[0][0]}/"
-        else:
-            hrefs = search_page.eval_on_selector_all(
-                S.NAUKRI["job_card"],
-                "els => els.map(e => { const a = e.querySelector('a[href*=\\'job-listings\\']'); "
-                "return a ? a.getAttribute('href') : ''; })",
-            )
-            hrefs = [h for h in (hrefs or []) if h]
-            print(f"[naukri/search] card hrefs: {len(hrefs)}")
-            if hrefs:
-                detail_url = hrefs[0]
-                if detail_url.startswith("/"):
-                    detail_url = "https://www.naukri.com" + detail_url
+        hrefs = search_page.eval_on_selector_all(
+            S.NAUKRI["job_card"],
+            "els => els.map(e => { const a = e.querySelector('a[href*=\\'job-listings\\']'); "
+            "return a ? a.getAttribute('href') : ''; })",
+        )
+        hrefs = [h for h in (hrefs or []) if h]
+        print(f"[naukri/search] card hrefs: {len(hrefs)}")
+        if not hrefs:
+            print("[naukri] no detail url to dump")
+            return
+        detail_url = hrefs[0]
+        if detail_url.startswith("/"):
+            detail_url = "https://www.naukri.com" + detail_url
     except Exception as e:  # noqa: BLE001
-        print(f"[{name}] detail harvest failed: {e}")
-        return
-    if not detail_url:
-        print(f"[{name}] no detail url to dump")
+        print(f"[naukri] detail harvest failed: {e}")
         return
     page = session.new_page()
     try:
         page.goto(detail_url, wait_until="domcontentloaded")
-        # Detail pages hydrate client-side; wait before snapshotting.
-        try:
-            from .browser.session import wait_for_any_selector as _wait_any2
-            markers = ([S.LINKEDIN["detail_description"], S.LINKEDIN["easy_apply_button"]]
-                       if name == "linkedin" else
-                       [S.NAUKRI["detail_description"], S.NAUKRI["in_platform_apply"],
-                        S.NAUKRI["company_site_apply"]])
-            _wait_any2(page, markers, timeout_ms=20000)
-        except Exception:  # noqa: BLE001
-            pass
-        print(f"[{name}/detail] url={page.url}")
-        print(f"[{name}/detail] title={page.title()[:100]!r}")
-        out = dbg / f"{name}-detail.html"
+        from .browser.session import wait_for_any_selector
+        wait_for_any_selector(
+            page,
+            [S.NAUKRI["detail_description"], S.NAUKRI["in_platform_apply"],
+             S.NAUKRI["company_site_apply"]],
+            timeout_ms=20000,
+        )
+        print(f"[naukri/detail] url={page.url}")
+        print(f"[naukri/detail] title={page.title()[:100]!r}")
+        out = dbg / "naukri-detail.html"
         out.write_text(page.content(), encoding="utf-8")
-        print(f"[{name}/detail] html saved to {out} ({out.stat().st_size} bytes)")
-        if name == "linkedin":
-            print(f"[{name}/detail] easy-apply btn: "
-                  f"{page.query_selector(S.LINKEDIN['easy_apply_button']) is not None}, "
-                  f"external btn: "
-                  f"{page.query_selector(S.LINKEDIN['external_apply_link']) is not None}, "
-                  f"desc: {page.query_selector(S.LINKEDIN['detail_description']) is not None}")
-        else:
-            print(f"[{name}/detail] in-platform btn: "
-                  f"{page.query_selector(S.NAUKRI['in_platform_apply']) is not None}, "
-                  f"company-site btn: "
-                  f"{page.query_selector(S.NAUKRI['company_site_apply']) is not None}, "
-                  f"desc: {page.query_selector(S.NAUKRI['detail_description']) is not None}")
+        print(f"[naukri/detail] html saved to {out} ({out.stat().st_size} bytes)")
+        print(f"[naukri/detail] in-platform btn: "
+              f"{page.query_selector(S.NAUKRI['in_platform_apply']) is not None}, "
+              f"company-site btn: "
+              f"{page.query_selector(S.NAUKRI['company_site_apply']) is not None}, "
+              f"desc: {page.query_selector(S.NAUKRI['detail_description']) is not None}")
     except Exception as e:  # noqa: BLE001
-        print(f"[{name}/detail] failed: {e}")
+        print(f"[naukri/detail] failed: {e}")
     finally:
         page.close()
 
@@ -478,7 +404,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("resume", help="parse resume + build profile").set_defaults(func=cmd_resume)
     sub.add_parser("intent", help="show search queries").set_defaults(func=cmd_intent)
     collect_p = sub.add_parser("collect", help="read-only collection")
-    collect_p.add_argument("--platform", choices=["both", "linkedin", "naukri", "ats"],
+    collect_p.add_argument("--platform", choices=["both", "naukri", "ats"],
                            default="both", help="run one platform only")
     collect_p.add_argument("--force", action="store_true",
                            help="override the single-run lock")
@@ -490,7 +416,7 @@ def main(argv: list[str] | None = None) -> int:
 
     run_p = sub.add_parser("run", help="full pipeline (dry-run unless --live)")
     run_p.add_argument("--live", action="store_true", help="enable submit (requires config gate)")
-    run_p.add_argument("--platform", choices=["both", "linkedin", "naukri", "ats"],
+    run_p.add_argument("--platform", choices=["both", "naukri", "ats"],
                        default="both", help="run one platform only")
     run_p.add_argument("--force", action="store_true",
                        help="override the single-run lock")

@@ -10,10 +10,10 @@ def seed_run(store):
         mk(2, "A_autoapply", 81.0, "would_apply_dryrun"),
         mk(3, "C_discard", 40.0, None),
     ]:
-        job = Job(source="linkedin", title=f"Job {i}", company="C",
+        job = Job(source="ats", title=f"Job {i}", company="C",
                   location="Bengaluru", canonical_url=f"https://x/r{i}",
                   description_text="Python backend role. " * 20,
-                  apply_type="easy_apply")
+                  apply_type="external_ats")
         jid = store.upsert_job(job.to_db(), "rx")
         jobs[i] = jid
         store.upsert_score(jid, "rx", {"overall_match": score,
@@ -22,7 +22,7 @@ def seed_run(store):
                                        "reasons": ["r"], "evidence": [],
                                        "missing_facts": [], "resume_used": "d"})
         if status:
-            store.record_application(jid, status, "rx", "linkedin", "d")
+            store.record_application(jid, status, "rx", "ats", "d")
     store.start_run("rx", "full")
     return jobs
 

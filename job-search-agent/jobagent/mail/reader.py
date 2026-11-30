@@ -49,7 +49,7 @@ class MailReader:
 
     def fetch_alerts(self, folder: str = "JobAlerts", limit: int = 40,
                      only_unread: bool = False) -> list[RawEmail]:
-        """Read a Gmail label/folder the user configured for LinkedIn/Naukri alerts."""
+        """Read a Gmail label/folder the user configured for Naukri alerts."""
         if not self.configured:
             log.error("mail not configured; cannot read alerts")
             return []

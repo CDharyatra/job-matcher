@@ -36,7 +36,7 @@ def cfg(tmp_path):
             classify_chain=[LLMModel("nvidia", "z-ai/glm-5.3-flash")],
         ),
         storage=StorageConfig(sqlite_path=str(tmp_path / "test.sqlite3")),
-        platforms={"linkedin": {"enabled": True}, "naukri": {"enabled": True}},
+        platforms={"ats": {"enabled": False}, "naukri": {"enabled": True}},
         blocklist={"companies": ["BadCorp"], "keywords": ["ghost posting"]},
     )
 

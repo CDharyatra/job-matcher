@@ -179,8 +179,8 @@ def detect_checkpoint(page) -> bool:
     """Detect a login wall / captcha / checkpoint without trying to bypass it.
 
     Uses the URL plus VISIBLE page text only. Never page.content(): raw HTML
-    includes <script> source, and LinkedIn's own bundles mention captcha and
-    checkpoint handling, which used to false-positive on healthy logged-in pages.
+    includes <script> source, and site bundles mention captcha and checkpoint
+    handling, which used to false-positive on healthy logged-in pages.
     """
     try:
         url = (page.url or "").lower()

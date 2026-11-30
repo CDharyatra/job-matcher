@@ -13,7 +13,7 @@ from .textutil import normalize_ws, parse_salary, parse_relative_date
 
 @dataclass
 class Job:
-    source: str = ""                 # linkedin | naukri | email
+    source: str = ""                 # ats | naukri | email
     source_job_id: str = ""
     canonical_url: str = ""
     title: str = ""
@@ -23,7 +23,7 @@ class Job:
     remote_type: str = ""            # remote | hybrid | onsite | ""
     posted_at: str | None = None     # ISO UTC
     discovered_at: str | None = None
-    apply_type: str = "unknown"      # easy_apply | naukri_apply | external_ats | unknown
+    apply_type: str = "unknown"      # naukri_apply | external_ats | unknown
     description_text: str = ""
     requirements: str = ""
     salary_raw: str = ""

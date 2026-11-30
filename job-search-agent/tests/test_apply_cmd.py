@@ -36,10 +36,8 @@ class FakeSession:
 def fake_browser(monkeypatch):
     import jobagent.browser.session as sess
     import jobagent.browser.naukri as nk
-    import jobagent.browser.linkedin as li
     monkeypatch.setattr(sess, "attach_session", lambda cfg: FakeSession())
     monkeypatch.setattr(nk, "enrich_from_detail", lambda s, j, c: j)
-    monkeypatch.setattr(li, "enrich_from_detail", lambda s, j, c: j)
 
 
 def fake_match(monkeypatch, bucket, score=80.0):

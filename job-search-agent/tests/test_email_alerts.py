@@ -6,15 +6,10 @@ from jobagent.clean import RouteDecision, BUCKET_INBOX
 from jobagent.models import Job
 
 
-def test_linkedin_alert_parsing():
-    html = ('<a href="https://www.linkedin.com/jobs/view/12345?trk=email">'
-            'Senior Backend Engineer</a> Please apply now')
-    raw = RawEmail(uid="1", subject="New jobs for you", sender="jobs@linkedin.com",
-                   html=html, text="")
-    jobs = parse_email(raw)
-    assert jobs
-    assert jobs[0].source == "linkedin"
-    assert "12345" in jobs[0].canonical_url
+def test_unknown_alert_sender_ignored():
+    raw = RawEmail(uid="1", subject="New jobs for you", sender="jobs@example.com",
+                   html='<a href="https://example.com/jobs/1">Engineer</a>', text="")
+    assert parse_email(raw) == []
 
 
 def test_naukri_alert_parsing():
@@ -53,8 +48,8 @@ def test_alert_intake_disabled_by_default(cfg):
 
 
 def test_digest_renders(facts):
-    job = Job(source="linkedin", title="Senior Backend Engineer", company="Good",
-              location="Bengaluru", apply_type="easy_apply", canonical_url="https://x",
+    job = Job(source="ats", title="Senior Backend Engineer", company="Good",
+              location="Bengaluru", apply_type="external_ats", canonical_url="https://x",
               posted_at="2026-09-28T08:00:00+00:00", salary_raw="30-40 LPA")
     res = MatchResult(job_id=1, overall_match=85, deterministic_score=80, llm_score=88,
                       decision=RouteDecision(BUCKET_INBOX, "external", []),
@@ -71,7 +66,7 @@ def _item(score, posted="2026-09-28T08:00:00+00:00"):
     from jobagent.clean import BUCKET_INBOX, RouteDecision
     from jobagent.matcher import MatchResult
     from jobagent.models import Job
-    job = Job(source="linkedin", title=f"Job {score}", company="C",
+    job = Job(source="ats", title=f"Job {score}", company="C",
               canonical_url=f"https://x/{score}", posted_at=posted)
     res = MatchResult(job_id=score, overall_match=score, deterministic_score=score,
                       llm_score=None, decision=RouteDecision(BUCKET_INBOX, "x", []),
@@ -95,7 +90,7 @@ def test_prioritize_recency_breaks_ties():
 
 
 def test_packet_dry_run_banner(facts):
-    job = Job(source="linkedin", title="T", company="C", canonical_url="u")
+    job = Job(source="ats", title="T", company="C", canonical_url="u")
     res = MatchResult(1, 80, 80, None, RouteDecision("A_autoapply", "x", []), [], [], "default")
     html = packet_html(job, res, dry_run=True)
     assert "DRY RUN" in html

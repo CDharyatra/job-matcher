@@ -33,14 +33,14 @@ def make_pipeline(monkeypatch, cfg, facts, tmp_path):
     p.llm = FakeLLM()
     p.evaluate = None
     jobs = [
-        Job(source="linkedin", title="Senior Backend Engineer", company="Good",
-            location="Bengaluru", apply_type="easy_apply", canonical_url="https://a",
+        Job(source="naukri", title="Senior Backend Engineer", company="Good",
+            location="Bengaluru", apply_type="naukri_apply", canonical_url="https://a",
             description_text="Python PostgreSQL AWS 4-8 years", experience_min=4,
             experience_max=8, posted_at="2026-09-28T08:00:00+00:00"),
-        Job(source="linkedin", title="WordPress Intern", company="X", location="Bengaluru",
-            apply_type="easy_apply", canonical_url="https://b",
+        Job(source="naukri", title="WordPress Intern", company="X", location="Bengaluru",
+            apply_type="naukri_apply", canonical_url="https://b",
             description_text="wordpress intern", posted_at="2026-09-28T08:00:00+00:00"),
-        Job(source="naukri", title="Senior Backend Engineer", company="Ext",
+        Job(source="ats", title="Senior Backend Engineer", company="Ext",
             location="Bengaluru", apply_type="external_ats", canonical_url="https://c",
             description_text="Python PostgreSQL AWS 4-8 years", experience_min=4,
             experience_max=8, posted_at="2026-09-28T08:00:00+00:00"),
@@ -146,12 +146,12 @@ def test_cross_platform_dupes_processed_once(monkeypatch, cfg, facts, tmp_path):
     monkeypatch.setattr(pl, "load_or_build", lambda paths: ResumeProfile(skills=["python"]))
     monkeypatch.setattr(pl.Mailer, "send", lambda self, s, h, t="": True)
     p = pl.Pipeline(cfg)
-    base = dict(source="linkedin", title="Backend Engineer", company="Acme",
-                location="Bengaluru", apply_type="easy_apply", canonical_url="https://a",
+    base = dict(source="naukri", title="Backend Engineer", company="Acme",
+                location="Bengaluru", apply_type="naukri_apply", canonical_url="https://a",
                 description_text="Python backend role. " * 20,
                 posted_at="2026-09-28T08:00:00+00:00")
     dupe = dict(base)
-    dupe.update(source="naukri", canonical_url="https://b")
+    dupe.update(source="ats", apply_type="external_ats", canonical_url="https://b")
     monkeypatch.setattr(p, "collect",
                         lambda queries, run_id, only=None: [Job(**base), Job(**dupe)])
     result = p.run(dry_run=True)
@@ -246,11 +246,11 @@ def test_pids_on_port_parsing(monkeypatch):
 
 def test_platform_order_config_first(monkeypatch, cfg):
     from jobagent.pipeline import platform_order
-    cfg.platforms = {"order": ["naukri", "linkedin"]}
-    assert platform_order(cfg, None) == ["naukri", "linkedin"]
-    assert platform_order(cfg, ["linkedin"]) == ["linkedin"]
+    cfg.platforms = {"order": ["naukri", "ats"]}
+    assert platform_order(cfg, None) == ["naukri", "ats"]
+    assert platform_order(cfg, ["ats"]) == ["ats"]
     cfg.platforms = {}
-    assert platform_order(cfg, None) == ["linkedin", "naukri"]
+    assert platform_order(cfg, None) == ["ats", "naukri"]
     cfg.platforms = {"order": ["naukri", "bogus"]}
     assert platform_order(cfg, None) == ["naukri"]
 
@@ -262,8 +262,6 @@ def test_collect_respects_order(monkeypatch, cfg, facts, tmp_path):
     monkeypatch.setattr(pl, "load_facts", lambda *a, **k: facts)
     monkeypatch.setattr(pl, "load_or_build", lambda paths: ResumeProfile(skills=["python"]))
     calls = []
-    monkeypatch.setattr("jobagent.browser.linkedin.collect",
-                        lambda *a, **k: calls.append("linkedin") or [])
     monkeypatch.setattr("jobagent.browser.naukri.collect",
                         lambda *a, **k: calls.append("naukri") or [])
 
@@ -271,13 +269,13 @@ def test_collect_respects_order(monkeypatch, cfg, facts, tmp_path):
         def start(self): return self
         def stop(self): pass
 
-    monkeypatch.setattr("jobagent.browser.session.BrowserSession",
+    monkeypatch.setattr("jobagent.browser.session.attach_session",
                         lambda *a, **k: FakeSession())
-    cfg.platforms = {"order": ["naukri", "linkedin"],
-                     "naukri": {"enabled": True}, "linkedin": {"enabled": True}}
+    cfg.platforms = {"order": ["naukri", "ats"], "ats": {"enabled": False},
+                     "naukri": {"enabled": True}}
     p = pl.Pipeline(cfg)
     assert p.collect([], "r1") == []
-    assert calls == ["naukri", "linkedin"]
+    assert calls == ["naukri"]
 
 
 def test_external_goes_to_inbox(monkeypatch, cfg, facts, tmp_path):

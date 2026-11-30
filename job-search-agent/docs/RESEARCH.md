@@ -1,9 +1,11 @@
 # RESEARCH.md
 
 Primary-source research for a **single-user, local-only, $0.00** job-search operating
-system. Target platforms: LinkedIn and Naukri.com (India). Target machine: the user's
-own Windows 11 desktop. All research below was done against primary sources; every
-non-primary claim is labelled **INFERENCE** or **COMMUNITY-REPORTED**.
+system. **Current target platforms: 242 company career sites and Naukri.com (India).**
+LinkedIn was removed from the implementation; Section A is retained as the primary-source
+rationale for that removal. Target machine: the user's own Windows 11 desktop. All
+research below was done against primary sources; every non-primary claim is labelled
+**INFERENCE** or **COMMUNITY-REPORTED**.
 
 Legend:
 - **FACT** — read directly on a primary page (URL given).
@@ -14,8 +16,8 @@ Legend:
 
 ## 0. Method
 
-Research ran in four parallel tracks: (A) LinkedIn terms + APIs + apply mechanics,
-(B) Naukri/Info Edge terms + apply mechanics + DPDP, (C) free model catalogs
+Research ran in four parallel tracks: (A) LinkedIn terms + APIs + apply mechanics
+(historical), (B) Naukri/Info Edge terms + apply mechanics + DPDP, (C) free model catalogs
 (LiveBench, NVIDIA NIM, OpenCode Zen, others), (D) free infrastructure (Gmail,
 browser automation, scheduler, parsers). Each track fetched primary pages only.
 
@@ -23,7 +25,7 @@ A short "Disagreements with the brief" section is at the end (mandatory per the 
 
 ---
 
-## A. LinkedIn
+## A. LinkedIn (removed from the implementation — retained for rationale)
 
 ### A.1 Prohibited software and extensions — **FACT / ADVERSE**
 
@@ -412,8 +414,9 @@ Chrome profile while that Chrome is open. The correct $0 pattern is:
 1. create a **dedicated Chrome data dir** (e.g. `./.browser/profile`),
 2. launch Chrome once **manually** with `--user-data-dir=<dedicated>` (and optionally
    `--remote-debugging-port=9222`),
-3. log into LinkedIn + Naukri by hand in that window,
-4. attach via **CDP** for all automated work.
+3. log into Naukri by hand in that window,
+4. attach via **CDP** for Naukri automation. Company portals use public HTTP APIs and
+   need no browser session.
 
 This is still "the user's own logged-in browser session" (same machine, same human, real
 login, no cookie theft) but keeps a stable, non-locked profile the tool can drive.
@@ -470,11 +473,11 @@ and what changed.
    contributor-free is opt-in only, never for PII.
 
 6. **"Walk the filtered job search pages / open each new job" via live scraping.**
-   Research confirms both platforms prohibit automation and Naukri returns `recaptcha required`
-   on its internal API (A.1, B.1). **Confirmed the brief's risk acceptance, but changed the
-   method:** prefer **UI-driven, human-paced, low-volume** interaction, never the private
-   `jobapi/v3/search`; treat **job-alert email intake as a first-class channel**, not merely a
-   backup, and make live collection degrade gracefully to email-only when challenged.
+   Research confirms Naukri prohibits automation and returns `recaptcha required` on its
+   internal API (B.1). **Removed LinkedIn entirely and changed the method:** company portals
+   use **read-only public ATS APIs**; Naukri uses **UI-driven, human-paced, low-volume**
+   interaction, never the private `jobapi/v3/search`. Naukri alert-email intake is an
+   optional fallback, and ATS collection does not depend on the browser.
 
 7. **LiveBench "overall" numbers in the brief.**
    Research recomputed them from the actual CSV (C.1). The brief's numbers are essentially
@@ -489,5 +492,6 @@ and what changed.
 - $0.00 is achievable end-to-end with the stack above.
 - 70/90 routing, deterministic-first matching, evidence-backed scoring, durable ledger.
 - Never invent form answers; ask the user and store in `candidate_facts.yaml`.
-- Both platforms' ToS make this a **documented account risk**; the brief's "never call it
-  ToS-safe / undetectable" rule stands and is honored in USER_GUIDE.md.
+- Naukri's ToS makes browser automation a **documented account risk**; the brief's "never
+  call it ToS-safe / undetectable" rule stands and is honored in USER_GUIDE.md. Company
+  portals are read-only public APIs.

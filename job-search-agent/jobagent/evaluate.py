@@ -80,10 +80,10 @@ def run_evaluation(path: Path | None = None, use_llm: bool = True) -> EvalReport
     detail = []
     for i, row in enumerate(rows):
         job = Job(
-            source=row.get("source", "linkedin"), canonical_url=row.get("url", f"golden://{i}"),
+            source=row.get("source", "ats"), canonical_url=row.get("url", f"golden://{i}"),
             title=row.get("title", ""), company=row.get("company", ""),
             location=row.get("location", ""), description_text=row.get("description", ""),
-            apply_type=row.get("apply_type", "easy_apply"),
+            apply_type=row.get("apply_type", "external_ats"),
             experience_min=row.get("experience_min"), experience_max=row.get("experience_max"),
             salary_raw=row.get("salary_raw", ""), posted_at=row.get("posted_at"),
         )

@@ -46,9 +46,9 @@ repo for banned providers/prices; the adapter refuses any model id not on the fr
 
 | Item | Cost | Basis |
 |---|---|---|
-| LinkedIn collection | $0 | User's own logged-in browser session |
+| 242 company career sites | $0 | Public ATS job APIs and TalentBrew RSS; no login or paid key |
 | Naukri collection | $0 | User's own logged-in browser session |
-| Job-alert email intake | $0 | Mailbox the user already has |
+| Naukri alert-email intake | $0 | Mailbox the user already has |
 | Job datasets / scraping APIs | **not used** | Would cost money |
 | **Subtotal** | **$0.00** | |
 

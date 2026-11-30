@@ -104,7 +104,7 @@ def route(job: Job, overall_match: float, facts: Facts, cfg: Config) -> RouteDec
     if overall_match > cfg.routing.inbox_above:
         return RouteDecision(BUCKET_INBOX, f"score {overall_match} > {cfg.routing.inbox_above} -> human look", [])
     # 70..90 inclusive
-    in_platform = job.apply_type in {"easy_apply", "naukri_apply"}
+    in_platform = job.apply_type == "naukri_apply"
     if not in_platform:
         return RouteDecision(BUCKET_INBOX, f"external/{job.apply_type} apply -> email", [])
     # In-platform but we do not know which questions a form asks until we open it.

@@ -1,15 +1,18 @@
 # jobagent — a local, $0.00 job-search operating system
 
-A single-user tool that collects the newest relevant jobs from **LinkedIn** and
-**Naukri**, scores them against your resume, **auto-applies** when your 70/90 rules say
-apply, and **emails** when they say email. It runs on your machine, in your own logged-in
-browser, on your own accounts, and it costs **nothing**.
+A single-user tool that collects the newest relevant jobs from **242 company career
+sites** and **Naukri**, scores them against your resume, **auto-applies on Naukri** when
+your 70/90 rules say apply, and **emails** company-portal matches for a human to submit.
+It runs on your machine, in your own logged-in browser, on your own accounts, and it
+costs **nothing**.
 
-It is not a copilot that only sends links. It collects, scores, applies, and reports.
+It is not a copilot that only sends links. It collects, scores, applies where allowed,
+and reports. Company portals are read-only: the tool never puppets Greenhouse, Lever,
+Ashby, Workday, SmartRecruiters, Workable, TalentBrew/Radancy, Amazon, or Netflix.
 
-> **Read `docs/USER_GUIDE.md` before enabling live submit.** Both platforms prohibit
-> automation. This tool keeps volume low and human-paced, but the account risk is real
-> and it is **not** undetectable.
+> **Read `docs/USER_GUIDE.md` before enabling live submit.** Naukri prohibits automation.
+> This tool keeps volume low and human-paced, but the account risk is real and it is
+> **not** undetectable.
 
 ---
 
@@ -75,13 +78,14 @@ locks while Chrome is open. Use a dedicated profile:
   --user-data-dir="C:\easy tool\job-search-agent\.browser\profile"
 ```
 
-Log into **LinkedIn** and **Naukri** in that window, once. The tool attaches over CDP.
-Same machine, same human, real session — no cookies copied anywhere.
+Log into **Naukri** in that window, once. The tool attaches over CDP. Company career
+sites are public HTTP APIs and need no login. Same machine, same human, real session —
+no cookies copied anywhere.
 
-### 4. Connect Gmail alert intake (optional but recommended)
+### 4. Connect Gmail alert intake (optional)
 
-Create a Gmail label **JobAlerts** and a filter routing LinkedIn/Naukri job-alert emails
-there. When a live session is challenged, the tool falls back to this mailbox.
+Create a Gmail label **JobAlerts** and a filter routing Naukri job-alert emails there.
+This is only a Naukri fallback; ATS collection works with the browser closed.
 
 ---
 
@@ -122,6 +126,7 @@ All tests are mocked — no network, no browser, no paid calls.
 
 | File | What |
 |---|---|
+| `docs/COMPANIES.md` | the 242-company registry, providers, and exclusions |
 | `docs/RESEARCH.md` | primary-source research + disagreements with the brief |
 | `docs/MODELS.md` | chosen $0 model ids + routing + privacy gate |
 | `docs/COST.md` | proof that everything is $0.00 |
@@ -136,15 +141,16 @@ All tests are mocked — no network, no browser, no paid calls.
 
 - **Intelligence** — resume + facts understanding, intent expansion, hybrid 0–100
   matching with evidence.
-- **Action** — logged-in LinkedIn/Naukri collection, auto-apply for the 70–90 band,
-  inbox for above-90/external/failed.
+- **Action** — read-only collection from 242 company career sites plus logged-in Naukri
+  collection, Naukri auto-apply for the 70–90 band, inbox for above-90/external/failed.
 - **Memory** — SQLite ledger (no double apply, no double email), daily summary email,
   local logs.
 
 ## Safety guarantees
 
 - Own accounts only. No credential sharing. No fake profiles.
-- Never stores LinkedIn/Naukri passwords; uses your logged-in browser session.
+- Never stores Naukri passwords; uses your logged-in browser session. Company portals are
+  read-only and never auto-submitted.
 - Never bypasses CAPTCHAs or checkpoints — it stops and emails.
 - Never sends PAN/Aadhaar/bank/passwords anywhere, and redacts PII before any cloud call.
 - Never uses a paid model or service; `doctor` audits for it.

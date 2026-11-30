@@ -4,7 +4,7 @@ from jobagent.models import Job
 
 def test_intern_does_not_match_internal_tools(cfg):
     cfg.blocklist = {"companies": [], "keywords": ["intern"]}
-    job = Job(source="linkedin", title="Python Developer", company="Good",
+    job = Job(source="ats", title="Python Developer", company="Good",
               location="Bengaluru",
               description_text="Build internal tools and dashboards for the platform team.")
     blocked, _ = is_blocklisted(job, cfg)
@@ -13,7 +13,7 @@ def test_intern_does_not_match_internal_tools(cfg):
 
 def test_intern_matches_internship(cfg):
     cfg.blocklist = {"companies": [], "keywords": ["intern"]}
-    job = Job(source="linkedin", title="ML Intern", company="X", location="Bengaluru",
+    job = Job(source="ats", title="ML Intern", company="X", location="Bengaluru",
               description_text="6-month internship, unpaid.")
     blocked, reason = is_blocklisted(job, cfg)
     assert blocked

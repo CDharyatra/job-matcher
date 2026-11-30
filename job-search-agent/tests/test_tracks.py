@@ -11,8 +11,8 @@ def profile():
 
 
 def web_job():
-    return Job(source="linkedin", title="Python Developer", company="WebCo",
-               location="Bengaluru", apply_type="easy_apply",
+    return Job(source="ats", title="Python Developer", company="WebCo",
+               location="Bengaluru", apply_type="external_ats",
                description_text=("Django and Flask web development with MySQL. "
                                  "Build REST APIs for customers. " * 8),
                experience_min=2, experience_max=4,
@@ -56,8 +56,8 @@ def test_ml_job_uses_ml_track(cfg, facts):
         {"title": "Python Developer",
          "skills": ["Python", "Django", "Flask", "REST API", "SQL"]},
     ]
-    job = Job(source="linkedin", title="Machine Learning Engineer", company="AI",
-              location="Bengaluru", apply_type="easy_apply",
+    job = Job(source="ats", title="Machine Learning Engineer", company="AI",
+              location="Bengaluru", apply_type="external_ats",
               description_text=("Python RAG LangChain LLM production systems. " * 8),
               experience_min=2, experience_max=4,
               posted_at="2026-09-28T08:00:00+00:00")
