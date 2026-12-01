@@ -213,6 +213,17 @@ golden set (`labels/golden_set.yaml`).
 The task runs `run_jobagent.cmd`, which cds to the project and calls the venv Python.
 It stays a dry run unless you explicitly enable live submit.
 
+Run more than once a day by listing times in `config.local.yaml`, then reinstall:
+
+```yaml
+scheduler:
+  run_times: ["11:30", "17:00"]
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m jobagent.cli schedule --install
+```
+
 ---
 
 ## How scoring works
