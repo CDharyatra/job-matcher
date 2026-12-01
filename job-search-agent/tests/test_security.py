@@ -53,6 +53,15 @@ def test_env_and_facts_are_gitignored():
     gi = (REPO / ".gitignore").read_text(encoding="utf-8")
     assert ".env" in gi
     assert "candidate_facts.yaml" in gi
+    assert "config.local.yaml" in gi
+
+
+def test_root_gitignore_excludes_personal_documents():
+    gi = (REPO.parent / ".gitignore").read_text(encoding="utf-8")
+    assert "*.pdf" in gi
+    assert "*.docx" in gi
+    # test fixtures stay tracked
+    assert "tests/fixtures" in gi
 
 
 def test_blocklist_contains_expected_services():

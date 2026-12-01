@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from .config import Config
 from .facts import Facts
 from .models import Job
+from .textutil import canonical_city
 
 BUCKET_DISCARD = "C_discard"
 BUCKET_INBOX = "B_inbox"
@@ -48,16 +49,29 @@ def location_authorization_ok(job: Job, facts: Facts, cfg: Config) -> tuple[bool
 
 
 def location_in_scope(job: Job, cfg: Config) -> tuple[bool, str]:
-    """Bangalore-only gate. Search queries are already location-scoped, but
-    multi-city postings (e.g. 'Bengaluru, Hyderabad, Delhi NCR') slip through.
-    In-scope when the location is blank (can't judge), names Bangalore
-    under either spelling, or is remote."""
+    """Location gate driven by `search.locations`.
+
+    Empty list means no location filter. Blank job locations are allowed
+    (cannot judge), and remote/anywhere postings always pass. City comparison
+    is per comma/slash part through the shared alias map, so
+    Bengaluru/Bangalore (or Bombay/Mumbai) match each other.
+    """
     loc = (job.location or "").strip().lower()
+    wanted = [str(x).strip() for x in (cfg.search.locations or []) if str(x).strip()]
+    if not wanted:
+        return True, "no location filter configured"
     if not loc:
         return True, "location blank; allow"
-    if "bengaluru" in loc or "bangalore" in loc or "remote" in loc:
-        return True, "location ok"
-    return False, f"location outside Bangalore ({job.location[:60]})"
+    if "remote" in loc or "anywhere" in loc:
+        return True, "remote/anywhere"
+    wanted_cities = {canonical_city(w) for w in wanted}
+    for part in re.split(r"[,/|]", loc):
+        if canonical_city(part.strip()) in wanted_cities:
+            return True, f"location ok ({part.strip()})"
+    for w in wanted:
+        if w.lower() in loc:
+            return True, f"location ok ({w})"
+    return False, f"location outside configured cities ({job.location[:60]})"
 
 
 def salary_in_scope(job: Job, cfg: Config) -> tuple[bool, str]:

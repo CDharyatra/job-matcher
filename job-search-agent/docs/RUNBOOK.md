@@ -16,7 +16,7 @@ Operational playbook. Symptoms → diagnosis → action. Everything here is $0.
 
 ## 2b. Rerank API keys (optional, all $0)
 
-The cross-encoder rerank layer tries providers in `config.yaml` order and skips
+The cross-encoder rerank layer tries providers in `config.yaml` / `config.local.yaml` order and skips
 any without a key — nothing breaks if you add none (the local model covers it).
 
 - **Jina** (primary hosted rerank): sign up at https://jina.ai/, copy the API key
@@ -125,7 +125,7 @@ Symptom: few or zero ATS jobs.
 
 Symptom: `all models exhausted -> deterministic only`.
 - `cli models` to list what the key serves now.
-- Update `config.yaml` `judge_chain`/`classify_chain` and `docs/MODELS.md`. Never add a
+- Update `config.yaml` (or `config.local.yaml`) `judge_chain`/`classify_chain` and `docs/MODELS.md`. Never add a
   paid id — `policy.assert_free` will refuse it anyway.
 
 ## 10. Gmail send fails
@@ -146,6 +146,6 @@ Tasks run `python -m jobagent.cli run` (dry-run unless live is enabled).
 
 1. Build `labels/golden_set.yaml` with 50+ labeled jobs.
 2. `python -m jobagent.cli eval` → require **precision ≥ 0.80**.
-3. Set `apply.live_submit_enabled: true` in `config.yaml`.
+3. Set `apply.live_submit_enabled: true` in `config.local.yaml` (or `config.yaml`).
 4. First live run with caps low (`daily_auto_apply_cap_per_platform: 3`) while you watch.
 5. Raise caps gradually. Never run overnight.

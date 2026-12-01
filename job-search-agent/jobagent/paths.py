@@ -9,6 +9,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 HOME = Path(os.environ.get("JOBAGENT_HOME", PROJECT_ROOT)).resolve()
 
 CONFIG_PATH = HOME / "config.yaml"
+# Machine-local personal overrides. Gitignored; deep-merged over CONFIG_PATH.
+LOCAL_CONFIG_PATH = HOME / "config.local.yaml"
 COMPANIES_PATH = HOME / "companies.yaml"
 FACTS_PATH = HOME / "candidate_facts.yaml"
 ENV_PATH = HOME / ".env"

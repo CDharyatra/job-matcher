@@ -19,11 +19,15 @@ log = get_logger("jobagent.cli")
 def cmd_init(_args) -> int:
     paths.ensure_dirs()
     write_template()
+    from .config import write_local_template
+    write_local_template()
     print("Initialized. Next:")
-    print("  1. Fill candidate_facts.yaml (CTC, notice period, cities, resume paths).")
-    print("  2. Copy .env.example -> .env and add your NVIDIA_API_KEY and Gmail app password.")
-    print("  3. python -m jobagent.cli models     # confirm free model ids")
-    print("  4. python -m jobagent.cli collect    # read-only collection")
+    print("  1. Edit config.local.yaml (your titles, skills, cities, pay floor).")
+    print("  2. Fill candidate_facts.yaml (CTC, notice period, cities, resume path).")
+    print("  3. Copy .env.example -> .env and add your free API keys + Gmail app password.")
+    print("  4. python -m jobagent.cli doctor      # cost + secret + config audit")
+    print("  5. python -m jobagent.cli models      # confirm free model ids")
+    print("  6. python -m jobagent.cli collect     # read-only collection")
     return 0
 
 
@@ -35,6 +39,7 @@ def cmd_doctor(_args) -> int:
     print("== JobAgent doctor ==")
     print(f"home: {paths.HOME}")
     print(f"config: {'ok' if paths.CONFIG_PATH.exists() else 'MISSING'}")
+    print(f"local overlay: {'present' if paths.LOCAL_CONFIG_PATH.exists() else 'absent (optional)'}")
     print(f"facts: {'ok' if paths.FACTS_PATH.exists() else 'MISSING (run init)'}")
 
     from .llm.adapter import _KEY_ENV
@@ -53,8 +58,12 @@ def cmd_doctor(_args) -> int:
     if missing:
         print(f"critical facts missing: {', '.join(missing)}")
 
-    # paid scan of config + env
-    raw = (paths.CONFIG_PATH.read_text(encoding="utf-8") if paths.CONFIG_PATH.exists() else "").lower()
+    # paid scan of base config + local overlay
+    raw = "\n".join(
+        p.read_text(encoding="utf-8")
+        for p in (paths.CONFIG_PATH, paths.LOCAL_CONFIG_PATH)
+        if p.exists()
+    ).lower()
     hits = [m for m in PAID_MODELS if f'"{m}"' in raw or f"'{m}'" in raw or f": {m}" in raw]
     if hits:
         problems.append(f"paid model ids present in config: {hits}")
@@ -188,7 +197,7 @@ def cmd_apply(args) -> int:
         return 2
     if args.live:
         if not p.cfg.apply.live_submit_enabled:
-            print("refused: apply.live_submit_enabled is false in config.yaml")
+            print("refused: apply.live_submit_enabled is false in config.yaml / config.local.yaml")
             return 2
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if p.store.applied_today(row["source"] or "", today) >= \

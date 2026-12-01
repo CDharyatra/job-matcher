@@ -5,6 +5,7 @@
 .env.*
 !.env.example
 /candidate_facts.yaml
+/config.local.yaml
 /resumes/
 *.pdf
 *.docx

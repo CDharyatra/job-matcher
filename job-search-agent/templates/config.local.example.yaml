@@ -1,0 +1,48 @@
+# =============================================================================
+# config.local.example.yaml — starter overlay for YOUR machine.
+#
+# `jobagent init` copies this to config.local.yaml if that file is missing.
+# config.local.yaml is gitignored, so your titles, cities, and pay floor never
+# reach GitHub. Everything here is deep-merged over the generic config.yaml;
+# lists replace the base lists entirely.
+#
+# Delete any section you do not want to override.
+# =============================================================================
+
+search:
+  # Roles you actually want. The intent expander adds synonyms.
+  target_titles:
+    - "Software Engineer"
+  # One universal non-negotiable, or [] for none. A miss hard-caps a job.
+  must_have_skills: []
+  nice_to_have_skills: []
+  negative_keywords:
+    - "intern"
+    - "internship"
+    - "unpaid"
+  # Leave blank for any experience level, or set e.g. "2" and "5".
+  experience_min: ""
+  experience_max: ""
+  # Cities you will work in. Empty = no location filter (remote welcome).
+  locations: []
+  # Optional per-title skill lenses: [{title: "...", skills: [...]}].
+  tracks: []
+  remote_ok: true
+
+routing:
+  # Discard jobs whose DISCLOSED pay tops out below this (LPA). 0 = no filter.
+  min_pay_lpa: 0.0
+
+apply:
+  # Actual auto-submits per platform per day (Naukri only).
+  daily_auto_apply_cap_per_platform: 3
+  quiet_hours:
+    start: "22:30"
+    end: "08:00"
+
+scheduler:
+  run_times: ["09:00"]
+
+blocklist:
+  companies: []
+  keywords: []

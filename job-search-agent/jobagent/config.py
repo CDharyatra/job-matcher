@@ -32,6 +32,40 @@ def get_secret(key: str, env: dict[str, str] | None = None) -> str:
     return os.environ.get(key) or env.get(key, "")
 
 
+def _read_yaml(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {}
+    data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return data if isinstance(data, dict) else {}
+
+
+def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
+    """Recursively layer `override` over `base`.
+
+    Dicts merge key-by-key; lists and scalars replace wholesale. That is the
+    right behavior for this config: adding one location in the local overlay
+    must not append it to the base list.
+    """
+    merged = dict(base)
+    for key, value in override.items():
+        current = merged.get(key)
+        if isinstance(current, dict) and isinstance(value, dict):
+            merged[key] = _deep_merge(current, value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def write_local_template(path: Path | None = None,
+                         template: Path | None = None) -> Path:
+    """Create config.local.yaml from the committed overlay template if missing."""
+    path = path or paths.LOCAL_CONFIG_PATH
+    template = template or (paths.PROJECT_ROOT / "templates" / "config.local.example.yaml")
+    if not path.exists() and template.exists():
+        path.write_text(template.read_text(encoding="utf-8"), encoding="utf-8")
+    return path
+
+
 @dataclass
 class SearchConfig:
     target_titles: list[str] = field(default_factory=list)
@@ -155,11 +189,25 @@ def _chain(raw: list[dict[str, Any]] | None) -> list[LLMModel]:
     return [LLMModel(provider=m["provider"], model=m["model"]) for m in (raw or [])]
 
 
-def load_config(path: Path | None = None) -> Config:
+def load_config(path: Path | None = None,
+                local_path: Path | str | None = None) -> Config:
+    """Load the generic base config, then this machine's overlay.
+
+    `path=None` means the project config. A `config.local.yaml` overlay is
+    deep-merged on top when it exists, so personal choices stay out of git.
+    Callers that pass an explicit base path do not inherit the machine-local
+    overlay unless they also pass `local_path`; tests and alternate configs
+    stay isolated that way.
+    """
+    explicit = path is not None
     path = path or paths.CONFIG_PATH
-    raw: dict[str, Any] = {}
-    if path.exists():
-        raw = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    raw = _read_yaml(path)
+    if local_path is None and not explicit:
+        local_path = paths.LOCAL_CONFIG_PATH
+    if local_path is not None:
+        local = Path(local_path)
+        if local.resolve() != path.resolve():
+            raw = _deep_merge(raw, _read_yaml(local))
 
     llm_raw = raw.get("llm", {})
     llm = LLMConfig(

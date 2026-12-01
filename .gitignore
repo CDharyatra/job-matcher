@@ -1,0 +1,10 @@
+# Personal documents — never commit resumes, cover letters, or exports.
+*.pdf
+*.docx
+!job-search-agent/tests/fixtures/*.pdf
+!job-search-agent/tests/fixtures/*.docx
+
+# Local secrets (the package also has its own .gitignore).
+.env
+.env.*
+!.env.example

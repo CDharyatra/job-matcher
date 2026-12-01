@@ -66,7 +66,7 @@ lower volume or the Naukri mailbox-alert fallback — never a stealth tool.
 
 ## How to raise caps safely
 
-Edit `config.yaml`:
+Edit `config.local.yaml` (or the generic base `config.yaml`):
 
 - `search.daily_collection_cap_per_platform` (default 200; Naukri only)
 - `platforms.ats.max_jobs_per_run` (default 300)

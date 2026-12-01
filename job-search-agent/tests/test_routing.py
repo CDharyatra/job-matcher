@@ -43,13 +43,13 @@ def _loc_job(location, apply_type="naukri_apply"):
                location=location, apply_type=apply_type)
 
 
-def test_outside_bangalore_discards(cfg, facts):
+def test_outside_configured_cities_discards(cfg, facts):
     d = route(_loc_job("Pune"), 85, facts, cfg)
     assert d.bucket == BUCKET_DISCARD
-    assert "Bangalore" in d.reason
+    assert "Pune" in d.reason
 
 
-def test_outside_bangalore_discards_even_high_score(cfg, facts):
+def test_outside_configured_cities_discards_even_high_score(cfg, facts):
     assert route(_loc_job("Pune"), 95, facts, cfg).bucket == BUCKET_DISCARD
 
 

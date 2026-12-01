@@ -76,7 +76,7 @@ Three layers, all local, all $0.00.
 
 | File | Responsibility |
 |---|---|
-| `jobagent/config.py` | Typed config from `config.yaml` + `.env` |
+| `jobagent/config.py` | Typed config from `config.yaml` + `config.local.yaml` + `.env` |
 | `jobagent/ats.py` | company registry, 9 provider adapters, 30-day filter, detail enrichment |
 | `jobagent/models.py` | `Job` domain model + dedup key |
 | `jobagent/textutil.py` | salary/date/years parsing, skill aliases, title expansion |

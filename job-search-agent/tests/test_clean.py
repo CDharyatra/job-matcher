@@ -1,4 +1,4 @@
-from jobagent.clean import is_blocklisted, is_obvious_spam
+from jobagent.clean import is_blocklisted, is_obvious_spam, location_in_scope
 from jobagent.models import Job
 
 
@@ -34,3 +34,29 @@ def test_spam_marker_still_fires(cfg):
     blocked, reason = is_obvious_spam(job)
     assert blocked
     assert "spam marker" in reason
+
+
+def _job_at(location: str) -> Job:
+    return Job(source="ats", title="Software Engineer", company="X", location=location)
+
+
+def test_location_gate_without_filter_allows_any_city(cfg):
+    cfg.search.locations = []
+    ok, _ = location_in_scope(_job_at("Berlin, Germany"), cfg)
+    assert ok
+
+
+def test_location_gate_respects_configured_cities(cfg):
+    cfg.search.locations = ["Berlin"]
+    assert location_in_scope(_job_at("Berlin, Germany"), cfg)[0]
+    assert not location_in_scope(_job_at("Bengaluru, India"), cfg)[0]
+
+
+def test_location_gate_matches_city_aliases(cfg):
+    cfg.search.locations = ["Bengaluru"]
+    assert location_in_scope(_job_at("Bangalore, India"), cfg)[0]
+
+
+def test_location_gate_remote_always_passes(cfg):
+    cfg.search.locations = ["Berlin"]
+    assert location_in_scope(_job_at("Remote"), cfg)[0]

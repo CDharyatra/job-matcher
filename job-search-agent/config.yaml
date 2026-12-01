@@ -1,79 +1,52 @@
 # =============================================================================
-# config.yaml — non-secret system configuration. Safe to commit (no PII here).
+# config.yaml — GENERIC defaults. Safe to commit: no personal data, no secrets.
+#
+# Personal choices live in config.local.yaml (gitignored) and are deep-merged
+# over this file at load time. Start from templates/config.local.example.yaml
+# (jobagent init does this for you).
+#
 # Secrets live in .env. Personal form facts live in candidate_facts.yaml.
 # =============================================================================
 
 search:
-  # Titles you want. The intent-expander adds synonyms automatically.
+  # Titles to search for. Replace with the roles you actually want.
   target_titles:
-    - "Machine Learning Engineer"
-    - "Python Developer"
-  # Keep must-haves to the ONE universal non-negotiable. Every missing must-have
-  # hard-caps a job below 70, so a long list would wrongly discard good Python
-  # roles that simply don't mention RAG/GenAI.
-  must_have_skills: [Python]
-  nice_to_have_skills:
-    - "Machine Learning"
-    - "RAG"
-    - "LangChain"
-    - "LangGraph"
-    - "FastAPI"
-    - "PostgreSQL"
-    - "pgvector"
-    - "AWS"
-    - "Bedrock"
-    - "Docker"
-    - "REST API"
-    - "Redis"
-    - "SQL"
+    - "Software Engineer"
+  # A missing must-have hard-caps a job below the discard line, so keep this
+  # list to one universal non-negotiable (or empty for no hard requirement).
+  must_have_skills: []
+  nice_to_have_skills: []
   negative_keywords:
-    - "wordpress"
-    - "php"
     - "intern"
     - "internship"
     - "unpaid"
-    - "data entry"
-    - "telesales"
-    - "customer support"
-  experience_min: "2"
-  experience_max: "4"
-  # Both spellings: postings use "Bengaluru" and "Bangalore" interchangeably.
-  locations: [Bengaluru, Bangalore]
-  # One lens per target title, each using only resume-true skills. A Python web
-  # role is judged as a Python role (not as a failed ML role) and vice versa;
-  # the job keeps the better of its track scores.
-  tracks:
-    - title: "Machine Learning Engineer"
-      skills: ["Machine Learning", "RAG", "LangChain", "LangGraph", "FastAPI",
-               "PostgreSQL", "pgvector", "AWS", "Bedrock", "Docker", "REST API",
-               "Redis", "SQL", "TensorFlow", "PyTorch", "Microservices"]
-    - title: "Python Developer"
-      skills: ["Python", "SQL", "FastAPI", "Flask", "REST API", "PostgreSQL",
-               "MySQL", "Redis", "Docker", "Git", "Pytest", "JWT", "RBAC",
-               "WebSockets", "Streamlit", "Linux", "CI/CD", "Microservices"]
-  # Hybrid preference: remote roles are down-weighted, not excluded, and no
-  # dedicated remote query is issued. Flip to true if you want remote-first.
-  remote_ok: false
+  experience_min: ""
+  experience_max: ""
+  # Empty = no location filter. Add cities you will work in, e.g.
+  # [Berlin, Munich] or [London, Manchester].
+  locations: []
+  # Optional per-title skill lenses. Each job is scored against every track and
+  # keeps its best score. Leave empty to use target_titles + nice_to_have_skills.
+  tracks: []
+  # With no locations configured, remote roles are welcome. Set false in
+  # config.local.yaml if you only want onsite work.
+  remote_ok: true
   # Recency ladder: try 24h first, widen automatically if the feed is thin.
   date_posted_ladder_hours: [24, 48, 168]   # 24h -> 48h -> 7 days
   max_pages_per_query: 5
-  # Detail pages opened per run (newest first). Each is one paced page view;
-  # details fill title/company/description/apply-type, without which the
-  # scorer cannot judge and auto-apply can never trigger.
   max_details_per_run: 100
   daily_collection_cap_per_platform: 500
   min_results_before_widening: 15
 
 routing:
   discard_below: 70             # < 70 -> discarded, no apply, no email
-  inbox_above: 90              # > 90 -> inbox even if Naukri in-platform apply exists
+  inbox_above: 90              # > 90 -> inbox even if in-platform apply exists
   # 70..90 inclusive -> auto-apply when in-platform apply and all facts present
-  min_pay_lpa: 19.0             # keep undisclosed pay + disclosed >= 19 LPA
+  # 0 = no pay filter. Set your own floor in config.local.yaml (LPA).
+  min_pay_lpa: 0.0
 
 platforms:
-  # Collection order. ATS first (pure HTTPS, no browser), then Naukri: its
-  # pages are lighter and its session check doubles as an early
-  # browser-health signal.
+  # Collection order. ATS first (pure HTTPS, no browser), then Naukri.
   order: [ats, naukri]
   naukri:
     enabled: true
@@ -98,7 +71,7 @@ apply:
   min_seconds_between_applies: 90          # human-like pacing
   min_seconds_between_actions: 4
   quiet_hours:                              # local time, 24h
-    start: "7:00"
+    start: "22:30"
     end: "08:00"
   live_submit_enabled: false              # MUST stay false until precision gate + user OK
   precision_gate: 0.80                      # min auto-apply precision on the golden set
@@ -140,8 +113,8 @@ llm:
   # Allowlist only. Paid model ids are refused by the policy module.
   # Order follows MEASURED responsiveness first, quality second (2026-10-08):
   # Groq answers in seconds (qwen verified 0.9s); NVIDIA stalls for minutes;
-  # OpenRouter :free takes 350-650s per call, so it is OUT of the judge chain
-  # (kept configured for overflow only if ever needed). Circuit breaker +
+  # OpenRouter :free takes 350-650s per call, so it is OUT of the judge
+  # chain (kept configured for overflow only if ever needed). Circuit breaker +
   # tight timeouts bound any stall. Re-run `eval` after any reorder.
   judge_chain:
     - provider: groq_free
@@ -199,7 +172,7 @@ storage:
   log_dir: "./data/logs"
 
 scheduler:
-  run_times: ["11:30"]    # local time for the daily Task Scheduler run
+  run_times: ["09:00"]    # local times for Task Scheduler runs
 
 blocklist:
   companies: []                             # e.g. [Some Consultancy Pvt Ltd]
