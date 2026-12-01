@@ -8,13 +8,13 @@ Windows scheduler wrapper.
 
 ## Configuration
 
-| File | Committed? | Contents |
-|---|---|---|
-| `config.yaml` | Yes | Generic defaults (model chains, thresholds, caps) |
-| `config.local.yaml` | No | Your titles, skills, cities, pay floor, schedule |
-| `.env` | No | API keys and Gmail app password |
-| `candidate_facts.yaml` | No | Private form facts and resume path |
-| `companies.yaml` | Yes | Company registry; edit to add or remove boards |
+| File | Contents |
+|---|---|
+| `config.yaml` | Generic defaults (model chains, thresholds, caps) |
+| `config.local.yaml` | Your titles, skills, cities, pay floor, schedule (gitignored) |
+| `.env` | API keys and Gmail app password (gitignored) |
+| `candidate_facts.yaml` | Private form facts and resume path (gitignored) |
+| `companies.yaml` | Company registry; edit to add or remove boards |
 
 `config.local.yaml` is deep-merged over `config.yaml` at load time. Lists replace
 wholesale. `jobagent init` creates it from `templates/config.local.example.yaml`.

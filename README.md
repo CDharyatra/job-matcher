@@ -75,14 +75,14 @@ If Playwright ever asks for a browser binary, run
 The repo ships a **generic** `config.yaml`; your personal choices live in a
 **gitignored** `config.local.yaml` that is deep-merged on top of it.
 
-| File | Committed? | What goes there |
-|---|---|---|
-| `job-search-agent/config.yaml` | **Yes** | Generic defaults: model chains, thresholds, caps |
-| `job-search-agent/config.local.yaml` | **No** (gitignored) | Your titles, skills, cities, pay floor, schedule |
-| `job-search-agent/candidate_facts.yaml` | **No** | Name, phone, CTC, notice, resume path |
-| `job-search-agent/.env` | **No** | API keys and Gmail app password |
-| `job-search-agent/resumes/` | **No** | Your resume files |
-| `job-search-agent/data/`, `.browser/` | **No** | SQLite DB, logs, Chrome profile |
+| File | What goes there |
+|---|---|
+| `job-search-agent/config.yaml` | Generic defaults: model chains, thresholds, caps |
+| `job-search-agent/config.local.yaml` | Your titles, skills, cities, pay floor, schedule (gitignored) |
+| `job-search-agent/candidate_facts.yaml` | Name, phone, CTC, notice, resume path (gitignored) |
+| `job-search-agent/.env` | API keys and Gmail app password (gitignored) |
+| `job-search-agent/resumes/` | Your resume files (gitignored) |
+| `job-search-agent/data/`, `.browser/` | SQLite DB, logs, Chrome profile (gitignored) |
 
 Lists **replace** the base list; they are not appended. So overriding one city does not
 leave the base city behind.
