@@ -68,6 +68,25 @@ def _freshness_days(cfg) -> list[int]:
     return [int(d) for d in days] or [1]
 
 
+def _max_age_hours(cfg) -> float:
+    """Hard freshness ceiling for Naukri, independent of the URL jobAge hint."""
+    try:
+        return float(((cfg.platforms or {}).get("naukri", {}) or {})
+                     .get("max_age_hours", 24))
+    except (TypeError, ValueError):  # noqa: BLE001
+        return 24.0
+
+
+def _within_max_age(job: Job, max_hours: float) -> bool:
+    """Strict: only keep jobs with a known date inside the ceiling.
+
+    Undated cards are dropped rather than assumed fresh, matching the ATS
+    collector's behavior.
+    """
+    age = job.age_hours()
+    return age is not None and age <= max_hours
+
+
 def collect(session: BrowserSession, queries, cfg, run_id: str = "") -> list[Job]:
     jobs: list[Job] = []
     seen: set[str] = set()
@@ -80,6 +99,8 @@ def collect(session: BrowserSession, queries, cfg, run_id: str = "") -> list[Job
     first_load = True
 
     age_ladder_days = _freshness_days(cfg)
+    max_age_hours = _max_age_hours(cfg)
+    dropped_stale = 0
     for q in queries:
         if len(jobs) >= cap:
             break
@@ -126,6 +147,9 @@ def collect(session: BrowserSession, queries, cfg, run_id: str = "") -> list[Job
                         job = _job_from_card(card)
                         if job and job.canonical_url not in seen:
                             seen.add(job.canonical_url)
+                            if not _within_max_age(job, max_age_hours):
+                                dropped_stale += 1
+                                continue
                             jobs.append(job)
                             got += 1
                     sleep_between(cfg.apply.min_seconds_between_actions)
@@ -136,7 +160,8 @@ def collect(session: BrowserSession, queries, cfg, run_id: str = "") -> list[Job
                     break  # no shape loaded results; widen freshness instead
     _enrich_newest(session, jobs, cfg)
     page.close()
-    log.info("naukri collected %d jobs", len(jobs))
+    log.info("naukri collected %d jobs (%d dropped older than %.0fh or undated)",
+             len(jobs), dropped_stale, max_age_hours)
     return jobs
 
 

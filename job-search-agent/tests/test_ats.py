@@ -305,6 +305,18 @@ class _Cfg:
         self.search = type("S", (), {"locations": ["Bengaluru", "Bangalore"]})()
 
 
+def test_ats_max_age_defaults_to_30_days():
+    import jobagent.ats as ats_mod
+    assert ats_mod._max_age_hours(_Cfg()) == 30 * 24
+
+
+def test_ats_max_age_reads_config():
+    import jobagent.ats as ats_mod
+    cfg = _Cfg()
+    cfg.platforms["ats"]["max_age_days"] = 14
+    assert ats_mod._max_age_hours(cfg) == 14 * 24
+
+
 def test_smartrecruiters_india_scope_filters_and_paginates(monkeypatch):
     import jobagent.ats as ats_mod
     urls = []

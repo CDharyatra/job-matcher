@@ -28,10 +28,11 @@ Three layers, all local, all $0.00.
 2. **Intent** — `intent.build_queries()` expands target titles into synonyms, adds
    skills/locations, and appends a remote query.
 3. **Collect** — `ats.collect_ats()` reads public job APIs for the 242 boards in
-   `companies.yaml` and keeps postings from the last **7 days**; no browser or login.
+   `companies.yaml` and keeps postings from the last **30 days**; no browser or login.
    `browser.session.BrowserSession` then attaches to the user's dedicated,
    manually-logged-in Chrome over CDP and `naukri.collect()` walks filtered search pages
-   with the recency ladder (24h → 48h → 7d), low page caps, and human pacing. If the
+   with a strict **24-hour** ceiling (`jobAge=1` plus a post-parse filter that drops
+   anything older or undated), low page caps, and human pacing. If the
    Naukri browser is challenged/unavailable, `mail.reader` + `mail.alerts` can parse
    Naukri alert emails; ATS collection still works. **Collection never throws away a
    run.**
@@ -76,7 +77,7 @@ Three layers, all local, all $0.00.
 | File | Responsibility |
 |---|---|
 | `jobagent/config.py` | Typed config from `config.yaml` + `.env` |
-| `jobagent/ats.py` | company registry, 9 provider adapters, 7-day filter, detail enrichment |
+| `jobagent/ats.py` | company registry, 9 provider adapters, 30-day filter, detail enrichment |
 | `jobagent/models.py` | `Job` domain model + dedup key |
 | `jobagent/textutil.py` | salary/date/years parsing, skill aliases, title expansion |
 | `jobagent/facts.py` | facts tree, critical-field checks, question→fact mapping |

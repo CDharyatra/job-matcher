@@ -115,7 +115,7 @@ Symptom: `naukri collected 0 jobs`.
 Symptom: few or zero ATS jobs.
 - Look for `ats/provider/board -> ...` lines in the log. A single unreachable board is
   skipped without failing the run.
-- The 7-day window plus Bengaluru/remote scope is intentionally strict; zero is a valid
+- The 30-day window plus Bengaluru/remote scope is intentionally strict; zero is a valid
   result on a quiet day.
 - Check that `companies.yaml` exists, parses, and has `enabled: true` boards.
 - Known warning: `workday uniphore/Uniphore: no India facet; skipping` — that tenant

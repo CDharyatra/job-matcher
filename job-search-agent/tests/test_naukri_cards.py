@@ -1,6 +1,11 @@
 """Naukri card parsing against the live markup observed 2026-09-28."""
 
-from jobagent.browser.naukri import _job_from_card
+from datetime import datetime, timedelta, timezone
+
+from jobagent.browser.naukri import (
+    _job_from_card, _max_age_hours, _within_max_age,
+)
+from jobagent.models import Job
 
 
 class El:
@@ -53,3 +58,34 @@ def test_live_card_fields():
     assert (job.experience_min, job.experience_max) == (8.0, 12.0)
     assert "Python" in job.requirements and "Machine Learning" in job.requirements
     assert job.description_text != ""  # card snippet captured
+
+
+class _NaukriCfg:
+    def __init__(self, hours=None):
+        naukri = {} if hours is None else {"max_age_hours": hours}
+        self.platforms = {"naukri": naukri}
+
+
+def _posted_hours_ago(hours: float) -> str:
+    return (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat(
+        timespec="seconds")
+
+
+def test_naukri_max_age_defaults_to_24h():
+    assert _max_age_hours(_NaukriCfg()) == 24.0
+
+
+def test_naukri_max_age_is_configurable():
+    assert _max_age_hours(_NaukriCfg(6)) == 6.0
+
+
+def test_naukri_keeps_job_within_24h():
+    assert _within_max_age(Job(posted_at=_posted_hours_ago(23)), 24)
+
+
+def test_naukri_drops_job_older_than_24h():
+    assert not _within_max_age(Job(posted_at=_posted_hours_ago(25)), 24)
+
+
+def test_naukri_drops_undated_job_as_strict():
+    assert not _within_max_age(Job(posted_at=None), 24)

@@ -41,7 +41,7 @@ precision = correct_auto_applies / predicted_auto_applies
 |---|---|
 | Salary parsing (LPA, USD, not disclosed) | `test_textutil.py` |
 | Relative dates, years bands, skill aliases/boundaries | `test_textutil.py` |
-| ATS registry/providers, 7-day filter, detail parsing | `test_ats.py` |
+| ATS registry/providers, 30-day filter, detail parsing | `test_ats.py` |
 | Routing exact 70/90 rules incl. boundaries | `test_routing.py` |
 | Dedup across company portals vs Naukri | `test_dedup.py` |
 | Facts → screening question mapping; missing-fact behavior | `test_facts_autofill.py` |

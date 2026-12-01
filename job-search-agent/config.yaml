@@ -79,10 +79,11 @@ platforms:
     enabled: true
     in_platform_only_for_apply: true
     freshness_days: [1]         # Last 1 day only — never widen (stale inbox fix)
+    max_age_hours: 24           # hard post-filter: drop anything older or undated
   ats:
     enabled: true
     registry: companies.yaml   # curated company boards; edit here, not config
-    max_age_days: 7            # company portals: last week only
+    max_age_days: 30           # company portals: last 30 days
     max_jobs_per_run: 300      # highest-priority fresh jobs passed to scoring
     max_detail_jobs: 150       # detail fetches per run (more descriptions = slower)
     # Jobs route to inbox with direct apply links; never auto-applied.
@@ -198,7 +199,7 @@ storage:
   log_dir: "./data/logs"
 
 scheduler:
-  run_times: ["09:15", "14:15", "20:15"]    # local times for Task Scheduler runs
+  run_times: ["11:30"]    # local time for the daily Task Scheduler run
 
 blocklist:
   companies: []                             # e.g. [Some Consultancy Pvt Ltd]

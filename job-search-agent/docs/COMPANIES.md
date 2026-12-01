@@ -38,13 +38,15 @@ they post a relevant role.
 
 ## What gets kept
 
-- **Age:** posted within **7 days**. Missing or unparseable dates are dropped.
+- **Age:** posted within **30 days**. Missing or unparseable dates are dropped.
 - **Location:** Bengaluru/Bangalore, India, or generic remote. Clearly foreign remote and
   other Indian cities are dropped unless they are in `search.locations`.
 - **Title:** ML/AI/data/backend/Python/software-engineering roles. Recruiting, sales,
   marketing, support, management, design, tutoring, and annotation roles are dropped.
 - **Caps:** 300 jobs per ATS run, detail descriptions fetched for the first 150.
 - **Dedup:** repeated postings across boards/queries are removed by `source_job_id`.
+- **Naukri (separate policy):** strict **24-hour** ceiling — `jobAge=1` plus a post-parse
+  filter that drops anything older than 24h or undated.
 
 Workday multi-city postings often display `3 Locations`; the collector reads the primary
 city from the URL path (for example `India-Bengaluru`) so an India role is not lost.
@@ -158,6 +160,6 @@ tenant publishes one.
 
 ## Coverage note
 
-242 boards is a scan set, not a promise of daily volume. The 7-day window, Bengaluru/remote
+242 boards is a scan set, not a promise of daily volume. The 30-day window, Bengaluru/remote
 scope, and title filter are deliberately strict. Quiet days can return very few fresh
 in-scope jobs even across 242 boards.

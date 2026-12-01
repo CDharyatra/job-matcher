@@ -116,9 +116,9 @@ def _ats_cfg(cfg) -> dict:
 
 def _max_age_hours(cfg) -> float:
     try:
-        return float(_ats_cfg(cfg).get("max_age_days", 7)) * 24
+        return float(_ats_cfg(cfg).get("max_age_days", 30)) * 24
     except (TypeError, ValueError):  # noqa: BLE001
-        return 7 * 24
+        return 30 * 24
 
 
 def _max_jobs(cfg) -> int:
