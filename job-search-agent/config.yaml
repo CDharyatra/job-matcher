@@ -12,6 +12,9 @@ search:
   # Titles to search for. Replace with the roles you actually want.
   target_titles:
     - "Software Engineer"
+  # Expand titles into known synonyms when building search queries. Turn off if
+  # one title expands into so many variants that it crowds out the others.
+  expand_titles: true
   # A missing must-have hard-caps a job below the discard line, so keep this
   # list to one universal non-negotiable (or empty for no hard requirement).
   must_have_skills: []

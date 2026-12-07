@@ -69,6 +69,9 @@ def write_local_template(path: Path | None = None,
 @dataclass
 class SearchConfig:
     target_titles: list[str] = field(default_factory=list)
+    # Expand each target title into known synonyms for query building. Turn off
+    # when a title's synonym set is large enough to crowd out other titles.
+    expand_titles: bool = True
     must_have_skills: list[str] = field(default_factory=list)
     nice_to_have_skills: list[str] = field(default_factory=list)
     negative_keywords: list[str] = field(default_factory=list)

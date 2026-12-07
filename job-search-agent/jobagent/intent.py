@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from .config import Config
 from .resume import ResumeProfile
-from .textutil import canonical_city, expand_title
+from .textutil import canonical_city, expand_title, norm_title
 
 
 @dataclass
@@ -25,7 +25,7 @@ def build_queries(cfg: Config, profile: ResumeProfile | None = None) -> list[Sea
         titles = profile.titles[:3]
     expanded: list[str] = []
     for t in titles:
-        expanded += expand_title(t)
+        expanded += expand_title(t) if cfg.search.expand_titles else [norm_title(t)]
     # keep order, drop dupes/empties
     seen: set[str] = set()
     uniq = []
