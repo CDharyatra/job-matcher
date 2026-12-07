@@ -34,6 +34,16 @@ def test_relative_dates():
     assert parse_relative_date("2026-09-20", now).startswith("2026-09-20")
 
 
+def test_relative_dates_worded_ages():
+    now = datetime(2026, 9, 28, 12, 0, tzinfo=timezone.utc)
+    # Naukri renders fresh cards this way; they must not be treated as undated.
+    assert parse_relative_date("Few hours ago", now).startswith("2026-09-28T09:00")
+    assert parse_relative_date("a few hours ago", now).startswith("2026-09-28T09:00")
+    assert parse_relative_date("an hour ago", now).startswith("2026-09-28T11:00")
+    assert parse_relative_date("couple of days ago", now).startswith("2026-09-26T12:00")
+    assert parse_relative_date("Just posted", now).startswith("2026-09-28T12:00")
+
+
 def test_years_band():
     assert parse_years("3-6 years") == (3.0, 6.0)
     assert parse_years("5+ years") == (5.0, None)

@@ -198,10 +198,7 @@ def parse_relative_date(raw: str, now: datetime | None = None) -> str | None:
     text = re.sub(r"^(reposted|posted|published)\s*", "", text)
     text = re.sub(r"\b(on|at)\b.*$", "", text).strip()
 
-    m = re.search(r"(\d+)\s*\+?\s*(minute|min|hour|hr|day|week|month|year)", text)
-    if m:
-        n = int(m.group(1))
-        unit = m.group(2)
+    def _ago(n: int, unit: str) -> str:
         deltas = {
             "minute": timedelta(minutes=n), "min": timedelta(minutes=n),
             "hour": timedelta(hours=n), "hr": timedelta(hours=n),
@@ -209,7 +206,26 @@ def parse_relative_date(raw: str, now: datetime | None = None) -> str | None:
             "month": timedelta(days=30 * n), "year": timedelta(days=365 * n),
         }
         return (now - deltas[unit]).isoformat(timespec="seconds")
-    if "just now" in text or "today" in text or "few seconds" in text:
+
+    m = re.search(r"(\d+)\s*\+?\s*(minute|min|hour|hr|day|week|month|year)", text)
+    if m:
+        return _ago(int(m.group(1)), m.group(2))
+
+    # Word-number ages ("Few hours ago", "an hour ago", "couple of days ago").
+    # Naukri labels fresh cards as "Few hours ago"; without this they parse as
+    # undated and the strict 24h ceiling drops them, starving the digest.
+    m = re.search(
+        r"\b(a|an|one|two|couple(?:\s+of)?|few|three)\s+"
+        r"(minute|min|hour|hr|day|week|month|year)s?\b", text)
+    if m:
+        word = m.group(1)
+        n = 2 if word.startswith("couple") else {
+            "a": 1, "an": 1, "one": 1, "two": 2, "few": 3, "three": 3,
+        }[word]
+        return _ago(n, m.group(2))
+
+    if any(k in text for k in ("just now", "just posted", "today",
+                               "few seconds", "moments ago")):
         return now.isoformat(timespec="seconds")
     if "yesterday" in text:
         return (now - timedelta(days=1)).isoformat(timespec="seconds")
