@@ -95,6 +95,15 @@ def platform_order(cfg: Config, only: list[str] | None = None) -> list[str]:
     return [p for p in order if p in ("ats", "naukri")]
 
 
+def digest_subject(counters: dict, dry_run: bool) -> str:
+    """Subject line that never claims a dry-run candidate was applied."""
+    inbox = counters.get("inbox", 0)
+    to_apply = (counters.get("would_apply_dryrun", 0)
+                or counters.get("auto_applied", 0))
+    action = "to apply (dry run)" if dry_run else "applied"
+    return f"[JobAgent] {inbox} inbox, {to_apply} {action}"
+
+
 class Pipeline:
     def __init__(self, cfg: Config | None = None, store: Store | None = None):
         self.cfg = cfg or load_config()
@@ -363,8 +372,7 @@ class Pipeline:
         counters["applied_queued"] = applied_queued
         html, text = build_digest(run_id, inbox_items, applied_items, failed_items,
                                   counters, dry_run=dry_run, gaps=gaps)
-        subject = (f"[JobAgent] {counters.get('inbox', 0)} inbox, "
-                   f"{counters.get('would_apply_dryrun', 0) or counters.get('auto_applied', 0)} applied")
+        subject = digest_subject(counters, dry_run)
         sent = self.mailer.send(subject, html, text)
         counters["email_sent"] = int(sent)
         if sent:

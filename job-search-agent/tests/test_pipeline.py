@@ -2,7 +2,7 @@ import json
 
 from jobagent.llm.adapter import LLMResult
 from jobagent.models import Job
-from jobagent.pipeline import Pipeline
+from jobagent.pipeline import Pipeline, digest_subject
 from jobagent.resume import ResumeProfile
 
 
@@ -307,3 +307,14 @@ def test_apply_cap_allows_up_to_cap(monkeypatch, cfg, facts, tmp_path):
     result = p.run(dry_run=False)
     assert result["auto_applied"] == 1
     assert result["deferred_cap"] == 0
+
+def test_digest_subject_marks_dry_run_candidates():
+    counters = {"inbox": 1, "would_apply_dryrun": 2}
+    assert digest_subject(counters, dry_run=True) == (
+        "[JobAgent] 1 inbox, 2 to apply (dry run)")
+    assert digest_subject(counters, dry_run=False) == "[JobAgent] 1 inbox, 2 applied"
+
+
+def test_digest_subject_uses_live_applies():
+    counters = {"inbox": 3, "would_apply_dryrun": 0, "auto_applied": 4}
+    assert digest_subject(counters, dry_run=False) == "[JobAgent] 3 inbox, 4 applied"
