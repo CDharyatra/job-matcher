@@ -31,8 +31,9 @@ Three layers, all local, all $0.00.
    `companies.yaml` and keeps postings from the last **30 days**; no browser or login.
    `browser.session.BrowserSession` then attaches to the user's dedicated,
    manually-logged-in Chrome over CDP and `naukri.collect()` walks filtered search pages
-   with a strict **24-hour** ceiling (`jobAge=1` plus a post-parse filter that drops
-   anything older or undated), low page caps, and human pacing. If the
+   with a hard freshness ceiling (24h by default via `freshness_days` +
+   `max_age_hours`; the post-parse filter drops anything older or undated), low page
+   caps, and human pacing. If the
    Naukri browser is challenged/unavailable, `mail.reader` + `mail.alerts` can parse
    Naukri alert emails; ATS collection still works. **Collection never throws away a
    run.**

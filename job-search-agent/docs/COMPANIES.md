@@ -45,8 +45,12 @@ they post a relevant role.
   marketing, support, management, design, tutoring, and annotation roles are dropped.
 - **Caps:** 300 jobs per ATS run, detail descriptions fetched for the first 150.
 - **Dedup:** repeated postings across boards/queries are removed by `source_job_id`.
-- **Naukri (separate policy):** strict **24-hour** ceiling — `jobAge=1` plus a post-parse
-  filter that drops anything older than 24h or undated.
+- **Naukri (separate policy):** hard freshness ceiling — a `jobAge` hint plus a
+  post-parse filter that drops anything older or undated. Defaults to **24h**
+  (`freshness_days: [1]`, `max_age_hours: 24`). For a wider pool, set a ladder
+  such as `freshness_days: [1, 3]` + `max_age_hours: 72` and enable
+  `combine_freshness_rungs: true`; the collector then keeps the deduped union of
+  every rung instead of stopping at the first one.
 
 Workday multi-city postings often display `3 Locations`; the collector reads the primary
 city from the URL path (for example `India-Bengaluru`) so an India role is not lost.

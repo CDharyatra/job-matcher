@@ -19,7 +19,8 @@ Matches there are emailed to you with direct links so you can submit manually.
 ## What it does
 
 1. **Collect** — public ATS APIs for 242 boards (last **30 days**) and Naukri search
-   pages through your own logged-in Chrome (strict **24-hour** ceiling).
+   pages through your own logged-in Chrome (hard **freshness ceiling**, 24h by default
+   and configurable).
 2. **Score** — deterministic rules + a cross-encoder reranker + an LLM judge only for
    borderline cases. All models are **free tier**; paid model ids are refused.
 3. **Route** — `< 70` discard, `70–90` apply band, `> 90` inbox. Company-portal jobs

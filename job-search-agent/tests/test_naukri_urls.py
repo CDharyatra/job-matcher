@@ -48,3 +48,14 @@ def test_freshness_configured_ladder():
         platforms = {"naukri": {"freshness_days": [1, 3]}}
 
     assert _freshness_days(Cfg()) == [1, 3]
+
+
+def test_next_rung_stops_when_enough_by_default():
+    from jobagent.browser.naukri import _next_rung_allowed
+    assert not _next_rung_allowed(False, 15, 15)
+    assert _next_rung_allowed(False, 14, 15)
+
+
+def test_next_rung_combine_sweeps_every_rung():
+    from jobagent.browser.naukri import _next_rung_allowed
+    assert _next_rung_allowed(True, 100, 15)

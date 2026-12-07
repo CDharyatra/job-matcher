@@ -61,11 +61,25 @@ def _t(el, selector: str) -> str:
 
 
 def _freshness_days(cfg) -> list[int]:
-    """Naukri freshness ladder. Locked to [1] (Last 1 day) per explicit user
-    requirement — the old [1, 3, 7] widening is what let 3-week-old postings
-    like Quantiphi's into the inbox."""
+    """Naukri freshness ladder for the URL hint; defaults to [1] (Last 1 day).
+
+    The hint alone is leaky — relevance pages still include old cards — so any
+    widening must be paired with a matching `max_age_hours` hard cap. Without
+    that cap, 3-week-old postings like Quantiphi's reached the inbox.
+    """
     days = ((cfg.platforms or {}).get("naukri", {}) or {}).get("freshness_days", [1])
     return [int(d) for d in days] or [1]
+
+
+def _next_rung_allowed(combine_rungs: bool, collected: int,
+                       threshold: int) -> bool:
+    """Whether the next freshness rung should run.
+
+    Default behavior stops widening once a query has enough results. With
+    `combine_freshness_rungs: true`, every rung is swept and deduped, so a
+    1-day + 3-day ladder returns the union instead of only the first rung.
+    """
+    return combine_rungs or collected < threshold
 
 
 def _max_age_hours(cfg) -> float:
@@ -100,13 +114,16 @@ def collect(session: BrowserSession, queries, cfg, run_id: str = "") -> list[Job
 
     age_ladder_days = _freshness_days(cfg)
     max_age_hours = _max_age_hours(cfg)
+    combine_rungs = bool(((cfg.platforms or {}).get("naukri", {}) or {})
+                         .get("combine_freshness_rungs", False))
     dropped_stale = 0
     for q in queries:
         if len(jobs) >= cap:
             break
         got = 0
         for days in age_ladder_days:
-            if got >= cfg.search.min_results_before_widening:
+            if not _next_rung_allowed(
+                    combine_rungs, got, cfg.search.min_results_before_widening):
                 break
             for page_no in range(1, cfg.search.max_pages_per_query + 1):
                 # Try URL shapes until one yields cards; remember the winner.
